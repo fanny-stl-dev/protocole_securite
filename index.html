@@ -14,193 +14,422 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b2e59">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#132230" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
 <title>Accueil sécurité chauffeurs — STL</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦺</text></svg>">
+<link rel="icon" type="image/png" href="assets/logo-stl.png">
+<!-- Polices du site stl-eu.com (Google Fonts, gratuites). Pour éviter tout appel à Google (RGPD),
+     vous pouvez les héberger vous-même : la page bascule sinon sur les polices système. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Varela+Round&display=swap" rel="stylesheet">
 <style>
 /* ==========================================================================
-   1. VARIABLES ET BASE — contrastes élevés pour une lecture en extérieur
+   0. JETONS DE DESIGN (thème STL — repris de stl-eu.com, WordPress/Divi 4.27)
+   Palette site : marine #02416E · sarcelle #107C96 · brume #CAE3EA ·
+                  graphite #222222 / #666666 · fonds #F9F9F9 / #F2F2F2
+   Typo site    : Barlow (titres) · Varela Round (texte)
+   Les noms historiques (--navy, --ink, --card, --line, --red, --green…) sont
+   conservés et redéfinis ; les jetons manquants sont ajoutés ici, sans
+   système parallèle. Le mode sombre ne fait que réaffecter ces mêmes jetons.
    ========================================================================== */
 :root{
-  --navy:#0b2e59; --navy-2:#123f78; --yellow:#ffd400; --ink:#0d1321; --muted:#4a5565;
-  --bg:#f2f4f7; --card:#ffffff; --line:#d5dbe4; --red:#c4161c; --red-bg:#fff0f0;
-  --green:#0f7b3f; --green-2:#0a5e30; --orange:#b45309; --radius:14px;
-  --tap:56px; /* hauteur des boutons (≥ 48 px exigés) */
+  color-scheme: light dark;
+
+  /* --- Couleurs de marque (identiques dans les deux modes) --- */
+  --brand-navy:#02416e;      /* bleu marine STL (boutons, titres du site)   */
+  --brand-teal:#107c96;      /* sarcelle STL (dégradé des bandeaux du site) */
+  --brand-mist:#cae3ea;      /* brume STL (sous-titres sur fond marine)     */
+  --brand-gradient:linear-gradient(90deg,var(--brand-navy) 0%,var(--brand-teal) 100%);
+
+  /* --- Jetons sémantiques historiques (mis à jour) --- */
+  --navy:var(--brand-navy);  /* action principale / accent fort            */
+  --navy-2:var(--brand-teal);/* accent secondaire, liens                    */
+  --yellow:#f2b705;          /* signalétique sécurité (liseré uniquement)   */
+  --ink:#1f2933;             /* texte principal                             */
+  --muted:#5b6672;           /* texte secondaire (5,6:1 sur --bg)           */
+  --bg:#f6f8fa;              /* fond de page                                */
+  --card:#ffffff;            /* surfaces                                    */
+  --line:#dde3ea;            /* séparateurs, bordures neutres               */
+  --red:#b3141a;             /* danger / urgence                            */
+  --red-bg:#fdf1f1;
+  --green:#0f7b3f;           /* succès / accès autorisé                     */
+  --green-2:#0a5e30;
+  --orange:#a14a07;          /* avertissement                               */
+  --radius:10px;             /* arrondi par défaut des surfaces             */
+  --tap:56px;                /* hauteur des commandes tactiles (≥ 48 px)    */
+
+  /* --- Jetons ajoutés : surfaces et textes --- */
+  --surface-2:#eef3f6;       /* surface en retrait (résumés, en-têtes)      */
+  --surface-tint:#e8f2f6;    /* teinte brume légère (sélections)            */
+  --paper:#ffffff;           /* zone de signature + exports : toujours blanc*/
+  --ink-strong:#0f1b26;      /* titres                                       */
+  --heading:var(--brand-navy);
+  --line-strong:#8a96a3;     /* bordures de champs (3:1 sur --card)          */
+  --on-navy:#ffffff;         /* texte sur action principale                 */
+  --on-green:#ffffff;
+  --on-red:#ffffff;
+  --link:var(--brand-teal);
+  --warn-ink:var(--orange);
+  --warn-bg:#fff8e6;
+  --success-bg:#e7f4ec;
+  --danger-ink:var(--red);
+  --fail-bg:#5c2408;         /* écran d'échec réseau                         */
+  --sig-ink:#0b1f44;         /* encre de signature (fond --paper)            */
+  --paper-ink:#1f2933;       /* textes posés sur --paper (constants)         */
+  --paper-muted:#5b6672;
+  --paper-hint:#6b7682;
+  --paper-rule:#dde3ea;
+  --paper-guide:#b8c2cc;
+  --success-solid:#0f7b3f;   /* vert de l'écran d'accès (constant)          */
+  --on-solid:#ffffff;        /* texte sur écrans pleins vert / brique        */
+  --overlay:rgba(6,18,30,.62);
+
+  /* --- États d'interaction --- */
+  --navy-hover:#033459;
+  --navy-active:#022a47;
+  --green-hover:#0c6a36;
+  --hover-tint:rgba(2,65,110,.06);
+  --focus:#1677c2;           /* bleu lien Divi assombri : 4,7:1 sur blanc   */
+  --focus-ring:0 0 0 3px var(--card),0 0 0 6px var(--focus);
+  --disabled-bg:#c5ccd3;
+  --disabled-ink:#4a545e;
+
+  /* --- Typographie --- */
+  --font-head:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --font-body:"Varela Round",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --font-mono:ui-monospace,Menlo,Consolas,monospace;
+  --fs-xs:13px; --fs-sm:14px; --fs-md:16px; --fs-base:17px; --fs-lg:19px;
+  --fs-xl:24px; --fs-2xl:30px;
+  --lh-tight:1.2; --lh-base:1.55;
+  --fw-regular:400; --fw-medium:500; --fw-semibold:600; --fw-bold:700;
+
+  /* --- Espacements (base 4 px) --- */
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px;
+  --space-5:20px; --space-6:24px; --space-8:32px;
+
+  /* --- Arrondis --- */
+  --radius-sm:6px;           /* boutons de cookies Divi                      */
+  --radius-md:var(--radius); /* cartes, champs                               */
+  --radius-lg:16px;          /* modales                                      */
+  --radius-pill:999px;       /* boutons du site (50 px)                      */
+
+  /* --- Ombres --- */
+  --shadow-1:0 1px 0 rgba(0,0,0,.08);            /* liseré d'en-tête Divi  */
+  --shadow-2:0 1px 2px rgba(15,27,38,.04);
+  --shadow-3:0 12px 32px rgba(6,18,30,.24);       /* modales, toasts        */
+
+  /* --- Mouvement --- */
+  --dur:160ms; --ease:cubic-bezier(.2,.7,.2,1);
+
+  /* --- Icônes --- */
+  --icon-stroke:1.75;
+  --logo-h:34px;
+
+  /* --- Impression (affiche : toujours claire) --- */
+  --print-ink:#0d1321; --print-muted:#4a5565; --print-line:#c9d1dd;
+  --print-warn-bg:#fff4c2; --print-danger:#b3141a;
 }
+
+/* --- Mode sombre : réaffectation des mêmes jetons --- */
+@media (prefers-color-scheme: dark){
+  :root{
+    --navy:#5cb8f0;          /* marine éclairci : 8,4:1 sur --bg sombre     */
+    --navy-2:#5fc3d9;
+    --ink:#e6edf3;
+    --muted:#9fb0c0;
+    --bg:#0c1620;
+    --card:#132230;
+    --line:#26384a;
+    --red:#ff6b6b;
+    --red-bg:#2a1518;
+    --green:#3ccf84;
+    --green-2:#2fb06e;
+    --on-green:#06210f;
+    --focus:#5cb8f0;
+    --orange:#f0a35c;
+    --surface-2:#182a3a;
+    --surface-tint:#16303f;
+    --ink-strong:#f3f7fa;
+    --heading:#9fd3f5;
+    --line-strong:#5c7085;
+    --on-navy:#04223a;
+    --on-red:#2a0a0a;
+    --link:#7fd0e3;
+    --warn-bg:#2c2110;
+    --success-bg:#10291b;
+    --fail-bg:#4a1d06;
+    --overlay:rgba(0,0,0,.7);
+    --navy-hover:#7cc7f4;
+    --navy-active:#9bd5f7;
+    --green-hover:#62dca0;
+    --hover-tint:rgba(92,184,240,.08);
+    --disabled-bg:#2c3d4e;
+    --disabled-ink:#a9b6c3;
+    --shadow-1:0 1px 0 rgba(0,0,0,.5);
+    --shadow-2:0 1px 2px rgba(0,0,0,.4);
+  }
+}
+
+/* ==========================================================================
+   1. BASE
+   ========================================================================== */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);
+body{margin:0;font:var(--fw-regular) var(--fs-base)/var(--lh-base) var(--font-body);color:var(--ink);background:var(--bg);
   padding-bottom:env(safe-area-inset-bottom)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
-.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+a{color:var(--link)}
+code{font-family:var(--font-mono);font-size:.92em}
+.wrap{max-width:720px;margin:0 auto;padding:0 var(--space-4)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-sm)}
+h1,h2,h3{font-family:var(--font-head);color:var(--heading);letter-spacing:-.005em}
+/* Icônes (Lucide via Iconify) : trait fin, couleur du texte */
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.i{width:1.15em;height:1.15em;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:var(--icon-stroke);vertical-align:-.2em}
+
+/* Utilitaires d'espacement (remplacent les styles en ligne) */
+.mt-2{margin-top:var(--space-2)}
+.mt-3{margin-top:var(--space-3)}
+.m-0{margin:0}
+.center{text-align:center}
 
 /* ==========================================================================
    2. EN-TÊTE + SÉLECTEUR DE LANGUE
    ========================================================================== */
-.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-.top .wrap{display:flex;align-items:center;gap:10px;padding-top:8px;padding-bottom:8px}
-.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
-.logo{background:var(--yellow);color:var(--navy);font-weight:900;letter-spacing:.5px;border-radius:8px;padding:4px 8px;font-size:18px}
-.brand-txt{min-width:0}
-.brand-txt b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brand-txt small{display:block;font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.langs{display:flex;gap:4px;background:var(--navy);padding:0 14px 10px;max-width:720px;margin:0 auto}
-.langs button{flex:1;min-height:48px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:10px;
-  font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:4px 2px}
-.langs button span{font-size:20px}
-.langs button[aria-pressed="true"]{background:var(--yellow);color:var(--navy);border-color:var(--yellow)}
+.top{background:var(--card);color:var(--ink);position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding-top:var(--space-3);padding-bottom:var(--space-3)}
+.brand-logo{display:block;flex:0 0 auto;line-height:0}
+.brand-logo img{height:var(--logo-h);width:auto;display:block}
+.brand-txt{min-width:0;text-align:right;border-left:1px solid var(--line);padding-left:var(--space-4)}
+.brand-txt b{display:block;font-family:var(--font-head);font-weight:var(--fw-semibold);font-size:var(--fs-md);color:var(--ink-strong);line-height:var(--lh-tight);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-txt small{display:block;font-size:var(--fs-xs);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Sélecteur de langue : contrôle segmenté sobre */
+.langs{display:flex;max-width:720px;margin:0 auto;padding:0 var(--space-4) var(--space-3)}
+.langs button{flex:1;min-height:44px;border:1px solid var(--line);margin-left:-1px;background:var(--card);color:var(--muted);
+  font-weight:var(--fw-medium);font-size:var(--fs-sm);letter-spacing:.02em;display:flex;align-items:center;justify-content:center;gap:var(--space-2);padding:var(--space-1);
+  transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
+.langs button:first-child{border-radius:var(--radius-pill) 0 0 var(--radius-pill);margin-left:0}
+.langs button:last-child{border-radius:0 var(--radius-pill) var(--radius-pill) 0}
+.langs button img{width:18px;height:18px;border-radius:50%;display:block}
+.langs button[aria-pressed="true"]{background:var(--surface-tint);color:var(--navy);border-color:var(--navy);position:relative;z-index:1}
+@media (hover:hover){.langs button[aria-pressed="false"]:hover{color:var(--ink);background:var(--hover-tint)}}
+@media (max-width:360px){.langs button{gap:var(--space-1);font-size:var(--fs-xs)}.brand-txt{display:none}}
+@media (min-width:768px){:root{--logo-h:42px}}
 
 /* ==========================================================================
    3. CARTES, PROTOCOLE, POINTS CRITIQUES
    ========================================================================== */
-.card{background:var(--card);border-radius:var(--radius);padding:18px 16px;margin:14px 0;box-shadow:0 1px 3px rgba(13,19,33,.08);border:1px solid var(--line)}
-h1{font-size:23px;line-height:1.25;margin:0 0 6px}
-h2{font-size:19px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
-.lead{margin:0;color:var(--muted)}
-.chip{display:inline-flex;align-items:center;gap:6px;background:#e8f5ee;color:var(--green-2);font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px;margin-top:10px}
-.emerg{display:flex;align-items:center;gap:10px;background:var(--red);color:#fff;font-weight:800;border-radius:12px;padding:12px 14px;margin:14px 0;font-size:16px}
-.emerg span{font-size:24px}
-.crit-grid{display:grid;grid-template-columns:1fr;gap:8px;margin:0;padding:0;list-style:none}
-@media(min-width:560px){.crit-grid{grid-template-columns:1fr 1fr}}
-.crit{display:flex;gap:12px;align-items:center;background:#fffbe6;border:2px solid #f2cf00;border-left:8px solid var(--yellow);border-radius:12px;padding:10px 12px;font-weight:650;font-size:16px;line-height:1.3}
-.crit .ico{font-size:30px;flex:0 0 40px;text-align:center}
-details.proto{border-radius:var(--radius);background:var(--card);border:1px solid var(--line);margin:14px 0;overflow:hidden}
-details.proto>summary{list-style:none;min-height:var(--tap);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;font-weight:800;font-size:17px;background:#e9eef6;color:var(--navy)}
+.card{background:var(--card);border-radius:var(--radius-md);padding:var(--space-6) var(--space-5);margin:var(--space-4) 0;border:1px solid var(--line);box-shadow:var(--shadow-2)}
+.intro{padding:var(--space-8) 0 var(--space-2)}
+.intro h1{font-size:var(--fs-2xl);font-weight:var(--fw-semibold);margin-bottom:var(--space-3)}
+h1{font-size:var(--fs-xl);line-height:var(--lh-tight);margin:0 0 var(--space-2);font-weight:var(--fw-bold)}
+h2{font-size:var(--fs-lg);margin:0 0 var(--space-4);display:flex;align-items:center;gap:var(--space-2);font-weight:var(--fw-semibold)}
+.lead{margin:0;color:var(--muted);max-width:62ch}
+.crit-grid{display:grid;grid-template-columns:1fr;gap:0 var(--space-6);margin:0;padding:0;list-style:none}
+@media(min-width:600px){.crit-grid{grid-template-columns:1fr 1fr}}
+.crit{display:flex;gap:var(--space-3);align-items:center;padding:var(--space-3) 0;border-top:1px solid var(--line);font-size:var(--fs-md);line-height:1.4;color:var(--ink)}
+.crit .ico{flex:0 0 36px;height:36px;border-radius:50%;background:var(--surface-tint);color:var(--navy);display:flex;align-items:center;justify-content:center}
+.crit .ico .i{width:20px;height:20px;vertical-align:0}
+details.proto{border-radius:var(--radius-md);background:var(--card);border:1px solid var(--line);margin:var(--space-4) 0;overflow:hidden}
+details.proto>summary{list-style:none;min-height:var(--tap);display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);
+  padding:var(--space-3) var(--space-4);font-family:var(--font-head);font-weight:var(--fw-semibold);font-size:var(--fs-base);color:var(--heading);
+  background:var(--card);cursor:pointer}
 details.proto>summary::-webkit-details-marker{display:none}
-details.proto>summary::after{content:"▾";font-size:22px;transition:transform .2s}
-details.proto[open]>summary::after{transform:rotate(180deg)}
-.proto-body{padding:6px 16px 16px}
-.psec{padding:12px 0;border-bottom:1px solid var(--line)}
+details.proto .chev{width:20px;height:20px;transition:transform var(--dur) var(--ease)}
+details.proto[open] .chev{transform:rotate(180deg)}
+@media (hover:hover){details.proto>summary:hover{background:var(--hover-tint)}}
+details.proto[open]>summary{border-bottom:1px solid var(--line)}
+.proto-body{padding:var(--space-1) var(--space-4) var(--space-4)}
+.psec{padding:var(--space-3) 0;border-bottom:1px solid var(--line)}
 .psec:last-child{border-bottom:0}
-.psec h3{margin:0 0 8px;font-size:17px;color:var(--navy);display:flex;gap:8px;align-items:center}
-.psec ul{margin:0;padding-left:20px}
-.psec li{margin:5px 0}
-.psec p{margin:5px 0}
-.psec .pcrit{list-style:none;margin:6px 0 6px -20px;background:var(--red-bg);border-left:5px solid var(--red);padding:8px 10px;border-radius:8px;font-weight:700;display:flex;gap:8px}
-.orig-btn{width:100%;min-height:48px;margin-top:10px;border:2px dashed var(--navy-2);background:#fff;color:var(--navy);border-radius:10px;font-weight:700}
-.orig{margin-top:10px;background:#f7f7f2;border:1px solid #ddd8b8;border-radius:10px;padding:4px 12px}
-.orig-note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.psec{padding:var(--space-4) 0}
+.psec h3{margin:0 0 var(--space-2);font-size:var(--fs-base);font-weight:var(--fw-semibold)}
+.psec li::marker{color:var(--muted)}
+.psec ul{margin:0;padding-left:var(--space-5)}
+.psec li{margin:var(--space-1) 0}
+.psec p{margin:var(--space-1) 0}
+.orig-btn{width:100%;min-height:48px;margin-top:var(--space-3);border:1px dashed var(--line-strong);background:transparent;color:var(--link);
+  border-radius:var(--radius-sm);font-weight:var(--fw-medium)}
+@media (hover:hover){.orig-btn:hover{background:var(--hover-tint)}}
+.orig{margin-top:var(--space-3);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:var(--space-1) var(--space-3)}
+.orig-note{font-size:var(--fs-xs);color:var(--muted);margin:var(--space-2) 0 0}
 
 /* ==========================================================================
    4. FORMULAIRE + SIGNATURE
    ========================================================================== */
-.field{margin:0 0 14px}
-.field label{display:block;font-weight:750;margin-bottom:6px}
-.field label .req{color:var(--red)}
-.input{width:100%;min-height:var(--tap);border:2px solid #9aa5b5;border-radius:12px;padding:12px 14px;font-size:18px;background:#fff}
-.input:focus{border-color:var(--navy);outline:none;box-shadow:0 0 0 3px rgba(255,212,0,.6)}
+.field{margin:0 0 var(--space-4)}
+.field label{display:block;font-weight:var(--fw-medium);margin-bottom:6px;color:var(--ink-strong)}
+.field label .req{color:var(--danger-ink)}
+.input{width:100%;min-height:var(--tap);border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:var(--space-3) 14px;font-size:18px;
+  background:var(--card);color:var(--ink);transition:border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
+.input::placeholder{color:var(--muted);opacity:1}
+.input:focus{border-color:var(--navy);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 45%,transparent)}
 .invalid .input,.invalid .sig-box,.invalid.check{border-color:var(--red)!important;background:var(--red-bg)}
-.err{color:var(--red);font-weight:700;font-size:14px;margin-top:4px;display:none}
+.invalid .sig-box{background:var(--paper)}
+.err{color:var(--danger-ink);font-weight:var(--fw-medium);font-size:var(--fs-sm);margin-top:var(--space-1);display:none}
 .invalid .err{display:block}
-.check{display:flex;gap:12px;align-items:flex-start;border:2px solid #9aa5b5;border-radius:12px;padding:14px;cursor:pointer;background:#fff;font-weight:650;margin-bottom:6px}
-.check input{width:30px;height:30px;flex:0 0 30px;margin:0;accent-color:var(--green)}
-.sig-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.sig-head label{font-weight:750}
-.sig-box{position:relative;border:3px dashed #7d8aa0;border-radius:14px;background:#fff;height:210px;overflow:hidden}
+.check{display:flex;gap:var(--space-3);align-items:flex-start;border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:14px;cursor:pointer;
+  background:var(--card);margin-bottom:6px;color:var(--ink-strong)}
+.field .check{font-weight:var(--fw-regular)}
+.check input{width:28px;height:28px;flex:0 0 28px;margin:0;accent-color:var(--green)}
+.sig-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);margin-bottom:6px}
+.sig-head label{font-weight:var(--fw-medium);color:var(--ink-strong)}
+/* Le pavé reste blanc (papier) en mode sombre : l'image exportée est sur fond blanc */
+.sig-box{position:relative;border:2px dashed var(--line-strong);border-radius:var(--radius-md);background:var(--paper);height:210px;overflow:hidden}
 .sig-box canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-ms-touch-action:none;cursor:crosshair;display:block}
-.sig-hint{position:absolute;inset:auto 0 30px 0;text-align:center;color:#8a94a6;pointer-events:none;font-size:15px}
-.sig-line{position:absolute;left:24px;right:24px;bottom:56px;border-bottom:2px solid #c7cfdb;pointer-events:none}
+.sig-hint{position:absolute;inset:auto 0 30px 0;text-align:center;color:var(--paper-hint);pointer-events:none;font-size:var(--fs-sm)}
+.sig-line{position:absolute;left:var(--space-6);right:var(--space-6);bottom:56px;border-bottom:1px solid var(--paper-guide);pointer-events:none}
 .sig-box.has-ink .sig-hint{display:none}
-.btn{min-height:var(--tap);border-radius:12px;border:0;padding:12px 18px;font-weight:800;font-size:18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+
+/* Boutons : pilule comme sur stl-eu.com, sans capitales */
+.btn{min-height:var(--tap);border-radius:var(--radius-pill);border:1px solid transparent;padding:var(--space-3) var(--space-6);font-weight:var(--fw-medium);
+  font-size:var(--fs-base);display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);text-decoration:none;
+  transition:background var(--dur) var(--ease),border-color var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.btn:active{transform:translateY(1px)}
 .btn-block{width:100%}
-.btn-primary{background:var(--green);color:#fff;box-shadow:0 3px 0 var(--green-2)}
-.btn-primary:active{transform:translateY(2px);box-shadow:none}
-.btn-primary[disabled]{background:#7c8a80;box-shadow:none}
-.btn-light{background:#fff;color:var(--navy);border:2px solid var(--navy)}
-.btn-navy{background:var(--navy);color:#fff}
-.btn-yellow{background:var(--yellow);color:var(--navy)}
-.btn-red{background:var(--red);color:#fff}
-.btn-sm{min-height:48px;font-size:16px;padding:8px 14px}
-.form-msg{margin:12px 0 0;font-weight:700;color:var(--red);display:none}
+.btn-primary{background:var(--green);color:var(--on-green)}
+.btn-primary[disabled]{background:var(--disabled-bg);color:var(--disabled-ink);cursor:not-allowed}
+.btn-light{background:var(--card);color:var(--navy);border-color:var(--navy)}
+.btn-navy{background:var(--navy);color:var(--on-navy)}
+.btn-yellow{background:var(--navy);color:var(--on-navy)}      /* action principale secondaire (export, réessayer) */
+.btn-red{background:transparent;color:var(--danger-ink);border-color:currentColor}
+@media (hover:hover){
+  .btn-primary:not([disabled]):hover{background:var(--green-hover)}
+  .btn-light:hover{background:var(--hover-tint)}
+  .btn-navy:hover,.btn-yellow:hover{background:var(--navy-hover)}
+  .btn-red:hover{background:var(--red-bg)}
+}
+.btn-navy:active,.btn-yellow:active{background:var(--navy-active)}
+.btn-sm{min-height:48px;font-size:var(--fs-md);padding:var(--space-2) var(--space-4)}
+.form-msg{margin:var(--space-3) 0 0;font-weight:var(--fw-medium);color:var(--danger-ink);display:none}
 .form-msg.show{display:block}
-.privacy{font-size:13px;color:var(--muted);margin:12px 0 0}
-.banner{background:#fff4e5;border:2px solid var(--orange);color:#6b3205;border-radius:12px;padding:12px 14px;font-weight:700;margin:14px 0}
-.foot{text-align:center;padding:18px 0 30px;color:var(--muted);font-size:14px}
-.foot button{background:none;border:0;color:var(--muted);text-decoration:underline;min-height:48px;padding:8px 14px}
-.spinner{width:22px;height:22px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+.privacy{font-size:var(--fs-xs);color:var(--muted);margin:var(--space-3) 0 0}
+.banner{background:var(--warn-bg);border:1px solid var(--warn-ink);color:var(--warn-ink);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);
+  font-weight:var(--fw-medium);margin:var(--space-4) 0}
+.foot{text-align:center;padding:var(--space-5) 0 var(--space-8);color:var(--muted);font-size:var(--fs-sm)}
+.foot button{display:inline-flex;align-items:center;gap:var(--space-2);background:none;border:0;color:var(--muted);text-decoration:none;min-height:48px;padding:var(--space-2) 14px;border-radius:var(--radius-sm)}
+.spinner{width:20px;height:20px;border:3px solid color-mix(in srgb,currentColor 35%,transparent);border-top-color:currentColor;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ==========================================================================
    5. ÉCRAN DE CONFIRMATION (preuve visuelle à montrer à l'accueil)
+   Seul élément « fort » de l'interface : un plein écran vert, lisible de loin.
    ========================================================================== */
-.success{min-height:100vh;background:var(--green);color:#fff;padding:20px 14px 30px}
+.success{min-height:100vh;background:var(--success-solid);color:var(--on-solid);padding:var(--space-6) var(--space-4) var(--space-8)}
 .success .wrap{padding:0}
-.ok-badge{width:110px;height:110px;margin:10px auto 8px;border-radius:50%;background:#fff;color:var(--green);display:flex;align-items:center;justify-content:center;font-size:70px;font-weight:900;animation:pulse 2s ease-in-out infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}50%{box-shadow:0 0 0 18px rgba(255,255,255,0)}}
-.success h1{text-align:center;font-size:30px;margin:6px 0 0;line-height:1.15}
-.success .sub{text-align:center;font-size:24px;font-weight:900;color:var(--yellow);margin:2px 0 4px;text-transform:uppercase;letter-spacing:.5px}
-.success .fr-ref{text-align:center;font-size:14px;opacity:.9;margin:0 0 12px}
-.recap{background:#fff;color:var(--ink);border-radius:16px;padding:6px 16px;margin:14px 0}
-.recap div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ok-badge{width:104px;height:104px;margin:var(--space-2) auto;border-radius:50%;background:var(--paper);color:var(--success-solid);display:flex;align-items:center;justify-content:center;
+  animation:pulse 2s ease-in-out infinite}
+.ok-badge .i{width:56px;height:56px;stroke-width:2.25;vertical-align:0}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.6)}50%{box-shadow:0 0 0 16px rgba(255,255,255,0)}}
+.success h1{text-align:center;font-size:var(--fs-2xl);margin:var(--space-2) 0 0;color:inherit}
+.success .sub{text-align:center;font-family:var(--font-head);font-size:var(--fs-xl);font-weight:var(--fw-bold);margin:2px 0 var(--space-1)}
+.success .fr-ref{text-align:center;font-size:var(--fs-sm);opacity:.9;margin:0 0 var(--space-3)}
+.recap{background:var(--paper);color:var(--paper-ink);border-radius:var(--radius-lg);padding:var(--space-1) var(--space-4);margin:var(--space-4) 0}
+.recap div{display:flex;justify-content:space-between;gap:var(--space-3);padding:var(--space-3) 0;border-bottom:1px solid var(--paper-rule)}
 .recap div:last-child{border-bottom:0}
-.recap dt{color:var(--muted);font-size:15px}
-.recap dd{margin:0;font-weight:800;text-align:right;font-size:17px;word-break:break-word}
-.live{display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.18);border-radius:12px;padding:10px;font-weight:800;font-size:18px}
-.live .dot{width:12px;height:12px;background:var(--yellow);border-radius:50%;animation:blink 1s steps(2) infinite}
-@keyframes blink{50%{opacity:.15}}
-.show-msg{text-align:center;font-weight:700;margin:14px 0}
-.mail-warn{background:rgba(0,0,0,.2);border-radius:10px;padding:8px 12px;font-size:14px;text-align:center}
+.recap dt{color:var(--paper-muted);font-size:var(--fs-sm)}
+.recap dd{margin:0;font-weight:var(--fw-bold);text-align:right;font-size:var(--fs-base);word-break:break-word}
+.live{display:flex;align-items:center;justify-content:center;gap:var(--space-3);background:rgba(0,0,0,.18);border-radius:var(--radius-md);padding:var(--space-3);
+  font-weight:var(--fw-bold);font-size:18px;font-variant-numeric:tabular-nums}
+.live .dot{width:10px;height:10px;background:var(--on-solid);border-radius:50%;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.show-msg{text-align:center;font-weight:var(--fw-medium);margin:var(--space-4) 0}
+.mail-warn{background:rgba(0,0,0,.2);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);font-size:var(--fs-sm);text-align:center}
+.success .btn-light{background:transparent;color:var(--on-solid);border-color:rgba(255,255,255,.8)}
+@media (hover:hover){.success .btn-light:hover{background:rgba(255,255,255,.12)}}
+.success :focus-visible,.fail :focus-visible{box-shadow:0 0 0 3px var(--on-solid)}
 
-/* écran d'erreur réseau */
-.fail{min-height:100vh;background:#7a2e0b;color:#fff;padding:30px 14px}
-.fail .big{font-size:64px;text-align:center}
+/* Écran d'échec réseau */
+.fail{min-height:100vh;background:var(--fail-bg);color:var(--on-solid);padding:var(--space-8) var(--space-4)}
+.fail .big{text-align:center}
+.fail .big .i{width:56px;height:56px}
+.fail h1{color:inherit;text-align:center}
+.fail-msg{text-align:center;font-weight:var(--fw-medium)}
+.fail-detail{text-align:center;font-size:var(--fs-sm);opacity:.85}
+.fail .btn-yellow{background:var(--on-solid);color:var(--fail-bg)}
+.fail .btn-light{background:transparent;color:var(--on-solid);border-color:rgba(255,255,255,.8)}
 
 /* ==========================================================================
    6. ESPACE ADMINISTRATEUR
    ========================================================================== */
-.admin-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 6px}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}
-.tabs button{flex:1;min-height:52px;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:12px;font-weight:800;white-space:nowrap;padding:8px 12px;font-size:15px}
-.tabs button[aria-selected="true"]{background:var(--navy);color:#fff}
-.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.admin-top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);margin:var(--space-4) 0 6px}
+.admin-top h1{margin:0}
+.tabs{display:flex;gap:var(--space-1);overflow-x:auto;margin:0 0 var(--space-3);padding:2px 2px var(--space-1);border-bottom:1px solid var(--line)}
+.tabs button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:52px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);border-radius:var(--radius-sm) var(--radius-sm) 0 0;
+  font-weight:var(--fw-medium);white-space:nowrap;padding:var(--space-2) var(--space-3);font-size:var(--fs-md)}
+.tabs button[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--navy)}
+@media (hover:hover){.tabs button[aria-selected="false"]:hover{color:var(--ink);background:var(--hover-tint)}}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
 .filters .full{grid-column:1/-1}
 .filters>div{min-width:0}
-.filters label{font-size:14px;font-weight:700;display:block;margin-bottom:4px}
-.filters .input{min-height:48px;font-size:16px;padding:8px 10px}
+.filters label{font-size:var(--fs-sm);font-weight:var(--fw-medium);display:block;margin-bottom:var(--space-1);color:var(--ink-strong)}
+.filters .input{min-height:48px;font-size:var(--fs-md);padding:var(--space-2) 10px}
+@media (max-width:420px){.filters{grid-template-columns:1fr}}
 .presets{display:flex;flex-wrap:wrap;gap:6px}
-.presets button{min-height:44px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
-.presets button.on{border-color:var(--navy);background:#e9eef6}
-.stats{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:12px 0}
-.count{font-weight:800}
-.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;max-height:70vh}
+.presets button{min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--radius-pill);padding:6px 14px;font-size:var(--fs-sm)}
+.presets button.on{border-color:var(--navy);background:var(--surface-tint);color:var(--navy)}
+@media (hover:hover){.presets button:hover{border-color:var(--line-strong)}}
+.stats{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;justify-content:space-between;margin:var(--space-3) 0}
+.count{font-weight:var(--fw-medium);color:var(--ink-strong)}
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--card);max-height:70vh}
 table.hist{border-collapse:collapse;width:100%;font-size:15px;min-width:760px}
-.hist th{position:sticky;top:0;background:var(--navy);color:#fff;text-align:left;padding:10px;font-size:14px;z-index:1}
-.hist td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
-.hist tr:nth-child(even) td{background:#f8fafc}
-.hist img{height:44px;max-width:140px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;cursor:zoom-in;display:block}
-.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 6px}
-.tag.ok{background:#e3f5ea;color:var(--green-2)}
-.tag.ko{background:var(--red-bg);color:var(--red)}
-.empty{text-align:center;color:var(--muted);padding:30px}
-.set-grid{display:grid;gap:14px}
-.help{font-size:13px;color:var(--muted);margin-top:4px}
-textarea.input{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.45}
-.lang-tabs{display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap}
-.lang-tabs button{min-height:44px;border:2px solid var(--line);background:#fff;border-radius:8px;padding:4px 12px;font-weight:800}
-.lang-tabs button.on{border-color:var(--navy);background:var(--navy);color:#fff}
-.row-btns{display:flex;flex-wrap:wrap;gap:8px}
-.qr-prev{display:flex;flex-direction:column;align-items:center;gap:10px}
-.qr-box{background:#fff;padding:14px;border-radius:12px;border:1px solid var(--line)}
+.hist th{position:sticky;top:0;background:var(--surface-2);color:var(--heading);text-align:left;padding:10px;font-family:var(--font-head);font-weight:var(--fw-semibold);
+  font-size:var(--fs-sm);z-index:1;border-bottom:1px solid var(--line)}
+.hist td{padding:var(--space-2) 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+@media (hover:hover){.hist tbody tr:hover td{background:var(--hover-tint)}}
+.hist img{height:44px;max-width:140px;object-fit:contain;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-sm);cursor:zoom-in;display:block}
+.tag .i{width:12px;height:12px;vertical-align:-1px;margin-right:3px}
+.tag{display:inline-block;font-size:12px;font-weight:var(--fw-medium);border-radius:var(--radius-sm);padding:2px 6px}
+.tag.ok{background:var(--success-bg);color:var(--green)}
+.tag.ko{background:var(--red-bg);color:var(--danger-ink)}
+.empty{text-align:center;color:var(--muted);padding:var(--space-8)}
+.set-grid{display:grid;gap:var(--space-4)}
+.set-label{display:block;font-weight:var(--fw-medium);margin-bottom:6px;color:var(--ink-strong)}
+.help{font-size:var(--fs-xs);color:var(--muted);margin-top:var(--space-1)}
+textarea.input{min-height:300px;font-family:var(--font-mono);font-size:var(--fs-sm);line-height:1.45}
+.lang-tabs{display:flex;gap:var(--space-1);margin-bottom:6px;flex-wrap:wrap}
+.lang-tabs button{min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--radius-sm);padding:var(--space-1) var(--space-3)}
+.lang-tabs button.on{border-color:var(--navy);background:var(--navy);color:var(--on-navy)}
+.row-btns{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.row-btns.split>*{flex:1}
+.row-btns.centered{justify-content:center}
+.qr-prev{display:flex;flex-direction:column;align-items:center;gap:var(--space-3)}
+.qr-prev>label{align-self:stretch}
+.qr-box{background:var(--paper);padding:14px;border-radius:var(--radius-md);border:1px solid var(--line)}
 .qr-box img,.qr-box canvas{width:240px!important;height:240px!important;display:block}
-.url-out{word-break:break-all;font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#f1f3f6;padding:8px 10px;border-radius:8px;width:100%}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:100;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.url-out{word-break:break-all;font-family:var(--font-mono);font-size:var(--fs-xs);background:var(--surface-2);padding:var(--space-2) 10px;border-radius:var(--radius-sm);width:100%}
+.toast{position:fixed;left:50%;bottom:var(--space-6);transform:translateX(-50%);background:var(--ink-strong);color:var(--bg);padding:var(--space-3) 18px;
+  border-radius:var(--radius-md);font-weight:var(--fw-medium);z-index:100;max-width:90vw;box-shadow:var(--shadow-3)}
 
 /* ==========================================================================
    7. FENÊTRES MODALES (PIN, agrandissement signature)
    ========================================================================== */
-.modal{position:fixed;inset:0;background:rgba(5,12,26,.7);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
-.modal-card{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:380px}
+.modal{position:fixed;inset:0;background:var(--overlay);display:flex;align-items:center;justify-content:center;padding:var(--space-4);z-index:50}
+.modal-card{background:var(--card);color:var(--ink);border-radius:var(--radius-lg);padding:var(--space-5);width:100%;max-width:380px;box-shadow:var(--shadow-3)}
+.modal-card.wide{max-width:640px}
 .modal-card h2{justify-content:center}
-.pin-input{text-align:center;font-size:30px;letter-spacing:12px;font-weight:800}
-.modal-img{max-width:100%;max-height:70vh;background:#fff;border-radius:10px;display:block;margin:0 auto}
+.modal-card .row-btns{margin-top:14px}
+.modal-intro{margin-top:0}
+.modal-caption{text-align:center;font-weight:var(--fw-medium)}
+.pin-input{text-align:center;font-size:var(--fs-2xl);letter-spacing:12px;font-weight:var(--fw-bold)}
+.modal-img{max-width:100%;max-height:70vh;background:var(--paper);border-radius:var(--radius-md);display:block;margin:0 auto}
 
 /* ==========================================================================
-   8. AFFICHE A4 IMPRIMABLE (masquée à l'écran)
+   8. ACCESSIBILITÉ : mouvement réduit
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+/* ==========================================================================
+   9. AFFICHE A4 IMPRIMABLE (masquée à l'écran, toujours en couleurs claires)
    ========================================================================== */
 #poster{display:none}
 @page{size:A4 portrait;margin:0}
@@ -210,42 +439,53 @@ textarea.input{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospac
   #poster{display:flex!important}
   .toast{display:none!important}
 }
-#poster{width:210mm;height:296mm;flex-direction:column;font-family:Arial,Helvetica,sans-serif;color:#0d1321;background:#fff;
+#poster{width:210mm;height:296mm;flex-direction:column;font-family:var(--font-body);color:var(--print-ink);background:#fff;
   -webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
-.p-head{background:#0b2e59;color:#fff;padding:7mm 12mm 6mm;display:flex;align-items:center;gap:7mm}
-.p-logo{background:#ffd400;color:#0b2e59;font-weight:900;font-size:22mm;line-height:1;border-radius:4mm;padding:2mm 4mm}
-.p-head h1{font-size:13mm;margin:0;line-height:1.05}
-.p-head p{font-size:6mm;margin:2mm 0 0;opacity:.9}
-.p-band{background:#ffd400;color:#0b2e59;text-align:center;font-weight:900;font-size:6.2mm;padding:2.5mm;letter-spacing:.5mm}
+.p-head{background:#fff;padding:8mm 12mm 5mm;display:flex;align-items:center;justify-content:space-between;gap:8mm;border-bottom:.6mm solid var(--print-line)}
+.p-logo{height:22mm;width:auto;display:block}
+.p-head-txt{text-align:right}
+.p-head h1{font-size:11mm;margin:0;line-height:1.05;color:var(--brand-navy)}
+.p-head p{font-size:3.8mm;margin:2mm 0 0;color:var(--print-muted)}
+.p-band{background:var(--brand-gradient);color:#fff;text-align:center;font-family:var(--font-head);font-weight:var(--fw-semibold);font-size:6.6mm;padding:3mm;
+  display:flex;align-items:center;justify-content:center;gap:3mm}
+.p-band .i{width:7mm;height:7mm;vertical-align:0}
 .p-main{flex:1;display:flex;flex-direction:column;align-items:center;padding:5mm 12mm 0;min-height:0}
-.p-qr{border:2.5mm solid #0b2e59;border-radius:6mm;padding:5mm;background:#fff}
-.p-qr img,.p-qr canvas{width:92mm!important;height:92mm!important;display:block}
+.p-qr{border:2mm solid var(--brand-navy);border-radius:5mm;padding:5mm;background:#fff}
+.p-qr img,.p-qr canvas{width:80mm!important;height:80mm!important;display:block}
 .p-langs{margin:4mm 0 0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:1.5mm 8mm;font-size:4.4mm}
 .p-langs div{display:flex;gap:2.5mm;align-items:center}
-.p-langs b{display:inline-block;min-width:9mm;text-align:center;background:#0b2e59;color:#fff;border-radius:1.5mm;font-size:3.8mm;padding:.5mm 1mm}
+.p-langs b .i{width:3.6mm;height:3.6mm;vertical-align:-.6mm}
+.p-langs b{display:inline-block;min-width:9mm;text-align:center;background:var(--brand-navy);color:#fff;border-radius:1.5mm;font-size:3.8mm;padding:.5mm 1mm}
 .p-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;width:100%;margin-top:4mm}
-.p-step{border:.6mm solid #c9d1dd;border-radius:4mm;padding:3mm;text-align:center;font-size:3.8mm;line-height:1.25}
-.p-step .n{font-size:11mm;line-height:1}
-.p-step strong{display:block;font-size:4.4mm;margin:1mm 0}
-.p-epi{display:flex;justify-content:center;gap:5mm;margin-top:4mm;font-size:4.6mm;font-weight:700}
-.p-epi span{display:flex;align-items:center;gap:2mm;background:#fff4c2;border-radius:3mm;padding:2mm 4mm}
-.p-foot{background:#c4161c;color:#fff;text-align:center;font-weight:900;font-size:7mm;padding:4mm}
-.p-url{font-size:3.2mm;color:#4a5565;text-align:center;margin:3mm 12mm;word-break:break-all}
+.p-step{border:.4mm solid var(--print-line);border-radius:3mm;padding:3mm;text-align:center;font-size:3.8mm;line-height:1.25}
+.p-step .n{line-height:1;color:var(--brand-navy)}
+.p-step .n .i{width:10mm;height:10mm;vertical-align:0}
+.p-step strong{display:block;font-family:var(--font-head);font-size:4.6mm;margin:1mm 0;color:var(--brand-navy)}
+.p-epi{display:flex;justify-content:center;gap:4mm;margin-top:3mm;font-size:4.2mm;font-weight:var(--fw-medium)}
+.p-epi .i{width:5mm;height:5mm;vertical-align:0}
+.p-epi span{display:flex;align-items:center;gap:2mm;background:var(--print-warn-bg);border-radius:3mm;padding:2mm 4mm}
+.p-foot .i{width:6mm;height:6mm;vertical-align:0}
+.p-foot{display:flex;align-items:center;justify-content:center;gap:3mm;background:var(--print-danger);color:#fff;text-align:center;font-family:var(--font-head);font-weight:var(--fw-bold);font-size:7mm;padding:4mm}
+.p-url{font-size:3.2mm;color:var(--print-muted);text-align:center;margin:3mm 12mm;word-break:break-all}
 </style>
 </head>
 <body>
+<!-- ICONES : sprite généré à partir de assets/icons/*.svg (Lucide, Lucide Lab, Tabler via Iconify).
+     Intégré ici pour que les icônes héritent de la couleur du texte (mode clair/sombre). -->
+<svg class="sprite" aria-hidden="true" focusable="false"><symbol id="i-bell-ring" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M10.268 21a2 2 0 0 0 3.464 0M22 8c0-2.3-.8-4.3-2-6M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326M4 2C2.8 3.7 2 5.7 2 8"/></symbol><symbol id="i-circle-parking-off" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12h1a2 2 0 0 0 0-4H9.5a.5.5 0 0 0-.5.5V9m6.652 12.31A10 10 0 0 1 2.691 8.348M22 22L2 2"/><path d="M4.929 4.929a10 10 0 0 1 16.729 4.483a10 10 0 0 1-2.588 9.658M9 14.657V16"/></g></symbol><symbol id="i-user-round-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m16.5 16.5l5 5M2 21a8 8 0 0 1 11.531-7.18M21.5 16.5l-5 5"/><circle cx="10" cy="8" r="5"/></g></symbol><symbol id="i-clipboard-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14l2 2l4-4"/></g></symbol><symbol id="i-hand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2m0 4V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2m0 4.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></g></symbol><symbol id="i-cigarette-off" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M12 12H3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h13m2-8c0-2.5-2-2.5-2-5M2 2l20 20m-1-10a1 1 0 0 1 1 1v2a1 1 0 0 1-.5.866M22 8c0-2.5-2-2.5-2-5M7 12v4"/></symbol><symbol id="i-forklift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12H5a2 2 0 0 0-2 2v5m12 0h7m-6 0V2M6 12V7a2 2 0 0 1 2-2h2.172a2 2 0 0 1 1.414.586l3.828 3.828A2 2 0 0 1 16 10.828M7 19h4"/><circle cx="13" cy="19" r="2"/><circle cx="5" cy="19" r="2"/></g></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="m21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4m0 4h.01"/></symbol><symbol id="i-circle-stop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><rect width="6" height="6" x="9" y="9" rx="1"/></g></symbol><symbol id="i-siren" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M7 18v-6a5 5 0 1 1 10 0v6M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2zm16-9h1m-3.5-7.5L18 5M2 12h1m9-10v1M4.929 4.929l.707.707M12 12v6"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929L19.07 19.071"/></g></symbol><symbol id="i-vest" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M10 4a2 2 0 0 0 4 0V3h4v3c0 1.7 1.3 3 3 3v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9c1.7 0 3-1.3 3-3V3h4Z"/></symbol><symbol id="i-shoe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h5.426a1 1 0 0 1 .863.496l1.064 1.823a3 3 0 0 0 1.896 1.407l4.677 1.114A4 4 0 0 1 21 14.73V17a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1m10 7l1-2"/><path d="M8 18v-1a4 4 0 0 0-4-4H3m7-1l1.5-3"/></g></symbol><symbol id="i-shield-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12l2 2l4-4"/></g></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="m6 9l6 6l6-6"/></symbol><symbol id="i-eraser" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21m-7.752-9.91l8.828 8.828"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M20 6L9 17l-5-5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7v14"/></symbol><symbol id="i-wifi-off" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M12 20h.01M8.5 16.429a5 5 0 0 1 7 0M5 12.859a10 10 0 0 1 5.17-2.69m8.83 2.69a10 10 0 0 0-2.007-1.523M2 8.82a15 15 0 0 1 4.177-2.643M22 8.82a15 15 0 0 0-11.288-3.764M2 2l20 20"/></symbol><symbol id="i-rotate-cw" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></g></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="m12 19l-7-7l7-7m7 7H5"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g></symbol><symbol id="i-log-out" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="m16 17l5-5l-5-5m5 5H9m0 9H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9a9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5m4-1v5l4 2"/></g></symbol><symbol id="i-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0a2.34 2.34 0 0 0 3.319 1.915a2.34 2.34 0 0 1 2.33 4.033a2.34 2.34 0 0 0 0 3.831a2.34 2.34 0 0 1-2.33 4.033a2.34 2.34 0 0 0-3.319 1.915a2.34 2.34 0 0 1-4.659 0a2.34 2.34 0 0 0-3.32-1.915a2.34 2.34 0 0 1-2.33-4.033a2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></g></symbol><symbol id="i-qr-code" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3m5 0v.01M12 7v3a2 2 0 0 1-2 2H7m-4 0h.01M12 3h.01M12 16v.01M16 12h1m4 0v.01M12 21v-1"/></g></symbol><symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21l-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9a9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5m5 4a9 9 0 0 1-9 9a9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></g></symbol><symbol id="i-database" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></g></symbol><symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m9 12v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10l5 5l5-5"/></g></symbol><symbol id="i-sheet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M3 9h18M3 15h18M9 9v12m6-12v12"/></g></symbol><symbol id="i-printer" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect width="12" height="8" x="6" y="14" rx="1"/></g></symbol><symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></g></symbol><symbol id="i-save" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7"/></g></symbol><symbol id="i-folder-open" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="m6 14l1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M18 6L6 18M6 6l12 12"/></symbol><symbol id="i-smartphone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="12" height="20" x="6" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></g></symbol><symbol id="i-camera" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></g></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M12 5v16m8.001-2A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2a5 5 0 0 1 4-2z"/></symbol><symbol id="i-pen-line" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M13 21h8m.174-14.188a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16 9l-5.5 5.5L8 12"/></g></symbol><symbol id="i-phone-call" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M13 2a9 9 0 0 1 9 9m-9-5a5 5 0 0 1 5 5m-4.168 5.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233a14 14 0 0 0 6.392 6.384"/></symbol></svg>
 
 <!-- =====================================================================
      EN-TÊTE COMMUN
      ===================================================================== -->
 <header class="top" id="topbar">
   <div class="wrap">
-    <div class="brand">
-      <div class="logo" id="brandLogo">STL</div>
-      <div class="brand-txt">
-        <b id="brandWarehouse">STL Perpignan</b>
-        <small data-i18n="appTitle">Accueil sécurité chauffeurs</small>
-      </div>
+    <picture class="brand-logo">
+      <source srcset="assets/logo-stl-dark.png" media="(prefers-color-scheme: dark)">
+      <img src="assets/logo-stl.png" alt="STL — Solutions Transport Logistique" width="600" height="181">
+    </picture>
+    <div class="brand-txt">
+      <b id="brandWarehouse">STL Perpignan</b>
+      <small data-i18n="appTitle">Accueil sécurité chauffeurs</small>
     </div>
   </div>
   <nav class="langs" id="langBar" aria-label="Langue / Language"></nav>
@@ -257,28 +497,25 @@ textarea.input{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospac
 <main id="viewDriver" class="wrap">
   <div class="banner" id="notConfigured" hidden data-i18n="notConfigured"></div>
 
-  <section class="card">
+  <section class="intro">
     <h1 data-i18n="welcomeTitle">Accueil sécurité</h1>
     <p class="lead" id="welcomeText"></p>
-    <span class="chip">⏱ <span data-i18n="timeHint"></span></span>
   </section>
-
-  <div class="emerg" role="note"><span>🚨</span><div data-i18n="emergency"></div></div>
 
   <!-- Points critiques (résumé visuel pour lecture < 30 s) -->
   <section class="card">
-    <h2>⚠️ <span data-i18n="essentials"></span></h2>
+    <h2><span data-i18n="essentials"></span></h2>
     <ul class="crit-grid" id="critList"></ul>
   </section>
 
   <!-- Protocole complet (déroulable) -->
   <details class="proto" id="protoDetails">
-    <summary><span>📄 <span data-i18n="fullProtocol"></span></span></summary>
+    <summary><span data-i18n="fullProtocol"></span><svg class="i chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
     <div class="proto-body">
       <div id="protoBody"></div>
       <button type="button" class="orig-btn" id="origBtn" hidden></button>
       <div class="orig" id="origBox" hidden>
-        <p class="orig-note">🇫🇷 <span data-i18n="originalNote"></span></p>
+        <p class="orig-note"><span data-i18n="originalNote"></span></p>
         <div id="origBody" lang="fr"></div>
       </div>
       <p class="orig-note" id="versionNote"></p>
@@ -287,7 +524,7 @@ textarea.input{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospac
 
   <!-- Formulaire -->
   <form class="card" id="signForm" novalidate autocomplete="on">
-    <h2>✍️ <span data-i18n="identity"></span></h2>
+    <h2><span data-i18n="identity"></span></h2>
 
     <div class="field" id="f-nom">
       <label for="nom"><span data-i18n="lastName"></span> <span class="req">*</span></label>
@@ -315,13 +552,13 @@ textarea.input{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospac
 
     <div class="field" id="f-sig">
       <div class="sig-head">
-        <label for="sigCanvas"><span data-i18n="signature"></span> <span class="req">*</span></label>
-        <button type="button" class="btn btn-light btn-sm" id="sigClear">🧽 <span data-i18n="clear"></span></button>
+        <label id="sigLabel"><span data-i18n="signature"></span> <span class="req">*</span></label>
+        <button type="button" class="btn btn-light btn-sm" id="sigClear"><svg class="i" aria-hidden="true"><use href="#i-eraser"/></svg><span data-i18n="clear"></span></button>
       </div>
       <div class="sig-box" id="sigBox">
-        <canvas id="sigCanvas" aria-label="Signature"></canvas>
+        <canvas id="sigCanvas" role="img" aria-label="Zone de signature"></canvas>
         <div class="sig-line"></div>
-        <div class="sig-hint">✍️ <span data-i18n="signHint"></span></div>
+        <div class="sig-hint"><span data-i18n="signHint"></span></div>
       </div>
       <div class="err" data-i18n="errSignature"></div>
     </div>
@@ -334,7 +571,7 @@ textarea.input{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospac
   </form>
 
   <footer class="foot">
-    <button type="button" id="adminLink">🔒 Espace exploitation</button>
+    <button type="button" id="adminLink"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Espace exploitation</button>
   </footer>
 </main>
 
@@ -343,7 +580,7 @@ textarea.input{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospac
      ===================================================================== -->
 <section id="viewSuccess" class="success" hidden aria-live="polite">
   <div class="wrap">
-    <div class="ok-badge" aria-hidden="true">✓</div>
+    <div class="ok-badge" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></div>
     <h1 data-i18n="successTitle"></h1>
     <p class="sub" data-i18n="successSub"></p>
     <p class="fr-ref" id="frRef">Protocole validé — Accès autorisé</p>
@@ -356,9 +593,9 @@ textarea.input{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospac
       <div><dt data-i18n="lblTime"></dt><dd id="sTime"></dd></div>
       <div><dt data-i18n="lblRef"></dt><dd id="sRef"></dd></div>
     </dl>
-    <p class="show-msg">👮 <span data-i18n="successShow"></span></p>
+    <p class="show-msg"><span data-i18n="successShow"></span></p>
     <p class="mail-warn" id="mailWarn" hidden data-i18n="mailWarn"></p>
-    <button type="button" class="btn btn-light btn-block" id="newDriverBtn" style="margin-top:14px">➕ <span data-i18n="newDriver"></span></button>
+    <button type="button" class="btn btn-light btn-block mt-3" id="newDriverBtn"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="newDriver"></span></button>
   </div>
 </section>
 
@@ -367,12 +604,12 @@ textarea.input{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospac
      ===================================================================== -->
 <section id="viewFail" class="fail" hidden>
   <div class="wrap">
-    <div class="big">📶❌</div>
-    <h1 style="text-align:center" data-i18n="failTitle"></h1>
-    <p style="text-align:center;font-weight:600" data-i18n="errNetwork"></p>
-    <p style="text-align:center;font-size:14px;opacity:.85" id="failDetail"></p>
-    <button type="button" class="btn btn-yellow btn-block" id="retryBtn">🔁 <span data-i18n="retry"></span></button>
-    <button type="button" class="btn btn-light btn-block" id="backBtn" style="margin-top:10px">← <span data-i18n="back"></span></button>
+    <div class="big" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="#i-wifi-off"/></svg></div>
+    <h1 data-i18n="failTitle"></h1>
+    <p class="fail-msg" data-i18n="errNetwork"></p>
+    <p class="fail-detail" id="failDetail"></p>
+    <button type="button" class="btn btn-yellow btn-block" id="retryBtn"><svg class="i" aria-hidden="true"><use href="#i-rotate-cw"/></svg><span data-i18n="retry"></span></button>
+    <button type="button" class="btn btn-light btn-block mt-3" id="backBtn"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg><span data-i18n="back"></span></button>
   </div>
 </section>
 
@@ -381,15 +618,15 @@ textarea.input{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospac
      ===================================================================== -->
 <main id="viewAdmin" class="wrap" hidden>
   <div class="admin-top">
-    <h1 style="margin:0">🔒 Exploitation</h1>
-    <button type="button" class="btn btn-red btn-sm" id="logoutBtn">Quitter</button>
+    <h1>Espace exploitation</h1>
+    <button type="button" class="btn btn-red btn-sm" id="logoutBtn"><svg class="i" aria-hidden="true"><use href="#i-log-out"/></svg>Quitter</button>
   </div>
-  <div class="banner" id="defaultPinWarn" hidden>⚠️ Le code PIN par défaut (1234) est toujours actif : changez-le dans l'onglet « Paramètres ».</div>
+  <div class="banner" id="defaultPinWarn" hidden>Le code PIN par défaut (1234) est toujours actif : changez-le dans l'onglet « Paramètres ».</div>
 
   <div class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-tab="tabHistory">📋 Historique des signatures</button>
-    <button role="tab" aria-selected="false" data-tab="tabSettings">⚙️ Paramètres</button>
-    <button role="tab" aria-selected="false" data-tab="tabQr">🔳 Affiche QR</button>
+    <button role="tab" aria-selected="true" data-tab="tabHistory"><svg class="i" aria-hidden="true"><use href="#i-history"/></svg>Historique des signatures</button>
+    <button role="tab" aria-selected="false" data-tab="tabSettings"><svg class="i" aria-hidden="true"><use href="#i-settings"/></svg>Paramètres</button>
+    <button role="tab" aria-selected="false" data-tab="tabQr"><svg class="i" aria-hidden="true"><use href="#i-qr-code"/></svg>Affiche QR</button>
   </div>
 
   <!-- ---------- Onglet Historique ---------- -->
@@ -397,15 +634,15 @@ textarea.input{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospac
     <div class="card">
       <div class="filters">
         <div class="full">
-          <label for="fSearch">🔎 Recherche globale (nom, prénom, entreprise, référence…)</label>
+          <label for="fSearch">Recherche globale (nom, prénom, entreprise, référence…)</label>
           <input class="input" id="fSearch" type="search" placeholder="Tapez pour filtrer instantanément">
         </div>
-        <div><label for="fPerson">👤 Personne (nom / prénom)</label><input class="input" id="fPerson" type="search"></div>
-        <div><label for="fCompany">🚚 Entreprise</label><input class="input" id="fCompany" type="search" list="companyList"><datalist id="companyList"></datalist></div>
-        <div><label for="fDateFrom">📅 Du</label><input class="input" id="fDateFrom" type="date"></div>
-        <div><label for="fDateTo">📅 Au</label><input class="input" id="fDateTo" type="date"></div>
-        <div><label for="fTimeFrom">🕗 De (heure)</label><input class="input" id="fTimeFrom" type="time"></div>
-        <div><label for="fTimeTo">🕔 À (heure)</label><input class="input" id="fTimeTo" type="time"></div>
+        <div><label for="fPerson">Personne (nom / prénom)</label><input class="input" id="fPerson" type="search"></div>
+        <div><label for="fCompany">Entreprise</label><input class="input" id="fCompany" type="search" list="companyList"><datalist id="companyList"></datalist></div>
+        <div><label for="fDateFrom">Du</label><input class="input" id="fDateFrom" type="date"></div>
+        <div><label for="fDateTo">Au</label><input class="input" id="fDateTo" type="date"></div>
+        <div><label for="fTimeFrom">De (heure)</label><input class="input" id="fTimeFrom" type="time"></div>
+        <div><label for="fTimeTo">À (heure)</label><input class="input" id="fTimeTo" type="time"></div>
         <div class="full presets" id="datePresets">
           <button type="button" data-preset="today">Aujourd'hui</button>
           <button type="button" data-preset="yesterday">Hier</button>
@@ -421,17 +658,17 @@ textarea.input{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospac
           <button type="button" data-time="17:00-23:59">Après 17h</button>
           <button type="button" data-time="">Toute heure</button>
         </div>
-        <div class="full"><button type="button" class="btn btn-light btn-sm" id="resetFilters">✖ Réinitialiser les filtres</button></div>
+        <div class="full"><button type="button" class="btn btn-light btn-sm" id="resetFilters"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Réinitialiser les filtres</button></div>
       </div>
     </div>
 
     <div class="stats">
       <span class="count" id="histCount">—</span>
       <div class="row-btns">
-        <button type="button" class="btn btn-light btn-sm" id="reloadBtn">🔄 Actualiser</button>
-        <button type="button" class="btn btn-light btn-sm" id="loadAllBtn">📚 Charger tout l'historique</button>
-        <button type="button" class="btn btn-yellow btn-sm" id="exportCsvBtn">⬇️ Export CSV / Excel</button>
-        <a class="btn btn-navy btn-sm" id="sheetLink" target="_blank" rel="noopener" hidden>📊 Ouvrir la base Google Sheet</a>
+        <button type="button" class="btn btn-light btn-sm" id="reloadBtn"><svg class="i" aria-hidden="true"><use href="#i-refresh-cw"/></svg>Actualiser</button>
+        <button type="button" class="btn btn-light btn-sm" id="loadAllBtn"><svg class="i" aria-hidden="true"><use href="#i-database"/></svg>Charger tout l'historique</button>
+        <button type="button" class="btn btn-yellow btn-sm" id="exportCsvBtn"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Export CSV / Excel</button>
+        <a class="btn btn-navy btn-sm" id="sheetLink" target="_blank" rel="noopener" hidden><svg class="i" aria-hidden="true"><use href="#i-sheet"/></svg>Ouvrir la base Google Sheet</a>
       </div>
     </div>
 
@@ -447,43 +684,44 @@ textarea.input{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospac
   <section id="tabSettings" role="tabpanel" hidden>
     <form class="card set-grid" id="settingsForm" novalidate>
       <div>
-        <label class="field" for="sEmail" style="font-weight:750">📧 Adresse(s) e-mail de réception</label>
+        <label class="set-label" for="sEmail">Adresse(s) e-mail de réception</label>
         <input class="input" id="sEmail" type="text" inputmode="email" autocomplete="off">
         <div class="help">Plusieurs adresses possibles, séparées par des virgules. Défaut : exploitation@stl-eu.com</div>
       </div>
       <div>
-        <label for="sWarehouseIn" style="font-weight:750">🏭 Nom de l'entrepôt</label>
+        <label class="set-label" for="sWarehouseIn">Nom de l'entrepôt</label>
         <input class="input" id="sWarehouseIn" type="text">
       </div>
       <div>
-        <label for="sCompanyIn" style="font-weight:750">🏢 Nom de l'entreprise</label>
+        <label class="set-label" for="sCompanyIn">Nom de l'entreprise</label>
         <input class="input" id="sCompanyIn" type="text">
       </div>
       <div>
-        <label style="font-weight:750">📄 Texte du protocole de sécurité</label>
+        <label class="set-label" for="sProtocol">Texte du protocole de sécurité</label>
         <div class="lang-tabs" id="protoLangTabs"></div>
         <textarea class="input" id="sProtocol" spellcheck="true"></textarea>
         <div class="help">
-          Mise en forme : <code>## 🦺 Titre</code> = section · <code>!! 🚭 Texte</code> = point critique (affiché aussi dans le résumé) ·
-          <code>- Texte</code> = puce · autre ligne = paragraphe. Si vous modifiez le texte français (référence), mettez à jour les traductions.
+          Mise en forme : <code>## Titre</code> = section · <code>!! [cigarette-off] Texte</code> = point essentiel, repris dans le résumé
+          (l'icône entre crochets est facultative : nom d'un fichier du dossier <code>assets/icons</code>) · <code>- Texte</code> = puce ·
+          autre ligne = paragraphe. Si vous modifiez le texte français (référence), mettez à jour les traductions.
           Une nouvelle version horodatée du protocole est créée automatiquement à chaque modification.
         </div>
-        <div class="row-btns" style="margin-top:8px">
+        <div class="row-btns mt-2">
           <button type="button" class="btn btn-light btn-sm" id="protoResetLang">↺ Texte standard (cette langue)</button>
           <button type="button" class="btn btn-light btn-sm" id="protoResetAll">↺ Texte standard (toutes langues)</button>
         </div>
       </div>
       <div>
-        <label for="sApiUrl" style="font-weight:750">🔗 URL du script d'envoi / base de données (Google Apps Script)</label>
+        <label class="set-label" for="sApiUrl">URL du script d'envoi / base de données (Google Apps Script)</label>
         <input class="input" id="sApiUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec">
         <div class="help">Enregistrée sur cet appareil et intégrée au QR Code si elle n'est pas déjà inscrite dans le fichier index.html.</div>
       </div>
       <div>
-        <label for="sNewPin" style="font-weight:750">🔑 Nouveau code PIN administrateur (4 à 8 chiffres)</label>
+        <label class="set-label" for="sNewPin">Nouveau code PIN administrateur (4 à 8 chiffres)</label>
         <input class="input" id="sNewPin" type="password" inputmode="numeric" pattern="\d*" maxlength="8" autocomplete="new-password" placeholder="Laisser vide pour ne pas changer">
-        <input class="input" id="sNewPin2" type="password" inputmode="numeric" pattern="\d*" maxlength="8" autocomplete="new-password" placeholder="Confirmer le nouveau code" style="margin-top:8px">
+        <input class="input mt-2" id="sNewPin2" type="password" inputmode="numeric" pattern="\d*" maxlength="8" autocomplete="new-password" placeholder="Confirmer le nouveau code" aria-label="Confirmer le nouveau code PIN">
       </div>
-      <button type="submit" class="btn btn-primary btn-block" id="saveSettingsBtn">💾 Enregistrer les paramètres</button>
+      <button type="submit" class="btn btn-primary btn-block" id="saveSettingsBtn"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg>Enregistrer les paramètres</button>
       <p class="help" id="settingsInfo"></p>
     </form>
   </section>
@@ -491,17 +729,17 @@ textarea.input{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospac
   <!-- ---------- Onglet Affiche QR ---------- -->
   <section id="tabQr" role="tabpanel" hidden>
     <div class="card qr-prev">
-      <h2 style="margin:0">🔳 QR Code d'accès chauffeurs</h2>
-      <label for="qrUrl" style="font-weight:750;align-self:stretch">Adresse ouverte par le QR Code</label>
+      <h2 class="m-0">QR Code d'accès chauffeurs</h2>
+      <label class="set-label" for="qrUrl">Adresse ouverte par le QR Code</label>
       <input class="input" id="qrUrl" type="url">
       <div class="qr-box" id="qrPreview"></div>
       <div class="url-out" id="qrUrlOut"></div>
-      <div class="row-btns" style="justify-content:center">
-        <button type="button" class="btn btn-primary" id="printPosterBtn">🖨️ Imprimer / Exporter l'affiche A4</button>
-        <button type="button" class="btn btn-light" id="downloadQrBtn">⬇️ QR Code (PNG)</button>
-        <button type="button" class="btn btn-light" id="copyUrlBtn">📋 Copier le lien</button>
+      <div class="row-btns centered">
+        <button type="button" class="btn btn-primary" id="printPosterBtn"><svg class="i" aria-hidden="true"><use href="#i-printer"/></svg>Imprimer / Exporter l'affiche A4</button>
+        <button type="button" class="btn btn-light" id="downloadQrBtn"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>QR Code (PNG)</button>
+        <button type="button" class="btn btn-light" id="copyUrlBtn"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copier le lien</button>
       </div>
-      <p class="help" style="text-align:center">Astuce : dans la fenêtre d'impression, choisissez « Enregistrer au format PDF » pour exporter l'affiche, format A4, marges « Aucune », graphiques d'arrière-plan activés.</p>
+      <p class="help center">Astuce : dans la fenêtre d'impression, choisissez « Enregistrer au format PDF » pour exporter l'affiche, format A4, marges « Aucune », graphiques d'arrière-plan activés.</p>
     </div>
   </section>
 </main>
@@ -511,30 +749,30 @@ textarea.input{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospac
      ===================================================================== -->
 <div class="modal" id="pinModal" hidden role="dialog" aria-modal="true" aria-labelledby="pinTitle">
   <form class="modal-card" id="pinForm" novalidate>
-    <h2 id="pinTitle">🔒 Espace exploitation</h2>
+    <h2 id="pinTitle">Espace exploitation</h2>
     <div id="pinStep">
-      <label for="pinInput" style="font-weight:700">Code PIN administrateur</label>
+      <label class="set-label" for="pinInput">Code PIN administrateur</label>
       <input class="input pin-input" id="pinInput" type="password" inputmode="numeric" pattern="\d*" maxlength="8" autocomplete="off">
     </div>
     <div id="apiStep" hidden>
-      <p style="margin-top:0">Première configuration : collez l'URL de l'application Web Google Apps Script (se termine par <code>/exec</code>).</p>
+      <p class="modal-intro">Première configuration : collez l'URL de l'application Web Google Apps Script (se termine par <code>/exec</code>).</p>
       <input class="input" id="apiSetupInput" type="url" placeholder="https://script.google.com/macros/s/…/exec">
     </div>
     <p class="form-msg" id="pinMsg"></p>
-    <div class="row-btns" style="margin-top:14px">
-      <button type="button" class="btn btn-light" id="pinCancel" style="flex:1">Annuler</button>
-      <button type="submit" class="btn btn-navy" id="pinOk" style="flex:1">Valider</button>
+    <div class="row-btns split">
+      <button type="button" class="btn btn-light" id="pinCancel">Annuler</button>
+      <button type="submit" class="btn btn-navy" id="pinOk">Valider</button>
     </div>
   </form>
 </div>
 
 <div class="modal" id="imgModal" hidden role="dialog" aria-modal="true">
-  <div class="modal-card" style="max-width:640px">
+  <div class="modal-card wide">
     <img id="imgModalImg" class="modal-img" alt="Signature">
-    <p id="imgModalCap" style="text-align:center;font-weight:700"></p>
-    <div class="row-btns">
-      <a class="btn btn-light" id="imgModalDrive" target="_blank" rel="noopener" style="flex:1">📁 Original (Drive)</a>
-      <button type="button" class="btn btn-navy" id="imgModalClose" style="flex:1">Fermer</button>
+    <p id="imgModalCap" class="modal-caption"></p>
+    <div class="row-btns split">
+      <a class="btn btn-light" id="imgModalDrive" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-folder-open"/></svg>Original (Drive)</a>
+      <button type="button" class="btn btn-navy" id="imgModalClose">Fermer</button>
     </div>
   </div>
 </div>
@@ -544,13 +782,13 @@ textarea.input{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospac
      ===================================================================== -->
 <div id="poster" aria-hidden="true">
   <div class="p-head">
-    <div class="p-logo" id="pLogo">STL</div>
-    <div>
+    <img class="p-logo" src="assets/logo-stl.png" alt="STL — Solutions Transport Logistique">
+    <div class="p-head-txt">
       <h1 id="pWarehouse">STL Perpignan</h1>
-      <p>Accueil sécurité chauffeurs · Driver safety check-in</p>
+      <p>Accueil sécurité chauffeurs — Driver safety check-in</p>
     </div>
   </div>
-  <div class="p-band">📱 SCANNEZ AVANT D'ENTRER · SCAN BEFORE ENTERING</div>
+  <div class="p-band"><svg class="i" aria-hidden="true"><use href="#i-smartphone"/></svg>Scannez avant d'entrer — Scan before entering</div>
   <div class="p-main">
     <div class="p-qr" id="pQr"></div>
     <div class="p-langs">
@@ -559,20 +797,20 @@ textarea.input{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospac
       <div><b>ES</b> Escanee, lea el protocolo y firme</div>
       <div><b>PL</b> Zeskanuj, przeczytaj zasady i podpisz</div>
       <div><b>RO</b> Scanați, citiți regulile și semnați</div>
-      <div><b>⏱</b> &lt; 1 min · sans application / no app</div>
+      <div><b><svg class="i" aria-hidden="true"><use href="#i-smartphone"/></svg></b> Sans application — No app needed</div>
     </div>
     <div class="p-steps">
-      <div class="p-step"><div class="n">📷</div><strong>1. Scan</strong>Appareil photo<br>Camera</div>
-      <div class="p-step"><div class="n">📖</div><strong>2. Lire / Read</strong>Protocole sécurité<br>Safety rules</div>
-      <div class="p-step"><div class="n">✍️</div><strong>3. Signer / Sign</strong>Avec le doigt<br>With your finger</div>
-      <div class="p-step"><div class="n">✅</div><strong>4. Montrer / Show</strong>Écran vert à l'accueil<br>Green screen at reception</div>
+      <div class="p-step"><div class="n"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></div><strong>1. Scan</strong>Appareil photo<br>Camera</div>
+      <div class="p-step"><div class="n"><svg class="i" aria-hidden="true"><use href="#i-book-open"/></svg></div><strong>2. Lire / Read</strong>Protocole sécurité<br>Safety rules</div>
+      <div class="p-step"><div class="n"><svg class="i" aria-hidden="true"><use href="#i-pen-line"/></svg></div><strong>3. Signer / Sign</strong>Avec le doigt<br>With your finger</div>
+      <div class="p-step"><div class="n"><svg class="i" aria-hidden="true"><use href="#i-circle-check"/></svg></div><strong>4. Montrer / Show</strong>Écran vert à l'accueil<br>Green screen at reception</div>
     </div>
     <div class="p-epi">
-      <span>🦺 Gilet fluo / Hi-vis</span><span>🥾 Chaussures sécurité / Safety shoes</span><span>🚭 Non fumeur</span>
+      <span><svg class="i" aria-hidden="true"><use href="#i-vest"/></svg>Gilet fluo / Hi-vis</span><span><svg class="i" aria-hidden="true"><use href="#i-shoe"/></svg>Chaussures de sécurité / Safety shoes</span><span><svg class="i" aria-hidden="true"><use href="#i-cigarette-off"/></svg>Non fumeur / No smoking</span>
     </div>
     <div class="p-url" id="pUrl"></div>
   </div>
-  <div class="p-foot">🚨 URGENCE / EMERGENCY : 112 · Pompiers 18 · SAMU 15</div>
+  <div class="p-foot"><svg class="i" aria-hidden="true"><use href="#i-phone-call"/></svg>Urgence / Emergency : 112 — Pompiers 18 — SAMU 15</div>
 </div>
 
 <!-- qrcode.js (gratuit, MIT) — utilisé seulement dans l'espace administrateur -->
@@ -596,12 +834,15 @@ const DEFAULTS = {
   protocolVersion: 'STD-2026-12'
 };
 const LANGS = [
-  { code: 'fr', flag: '🇫🇷', label: 'FR' },
-  { code: 'en', flag: '🇬🇧', label: 'EN' },
-  { code: 'es', flag: '🇪🇸', label: 'ES' },
-  { code: 'pl', flag: '🇵🇱', label: 'PL' },
-  { code: 'ro', flag: '🇷🇴', label: 'RO' }
+  { code: 'fr', flag: 'fr', label: 'FR', name: 'Français' },
+  { code: 'en', flag: 'gb', label: 'EN', name: 'English' },
+  { code: 'es', flag: 'es', label: 'ES', name: 'Español' },
+  { code: 'pl', flag: 'pl', label: 'PL', name: 'Polski' },
+  { code: 'ro', flag: 'ro', label: 'RO', name: 'Română' }
 ];
+/** Correspondance des anciens emojis (protocoles déjà personnalisés) vers les icônes. */
+const LEGACY_ICONS = {"🔔": "bell-ring", "🅿️": "circle-parking-off", "🚷": "user-round-x", "🧾": "clipboard-check", "✋": "hand", "🥾": "shoe", "🦺": "vest", "🚭": "cigarette-off", "🚜": "forklift", "⚠️": "triangle-alert", "🛑": "circle-stop", "🚨": "siren", "🚫": "ban"};
+const DEFAULT_CRIT_ICON = 'triangle-alert';
 const LS = { // clés de stockage local
   cfg: 'stl_cfg_v1', lang: 'stl_lang', driver: 'stl_driver', pending: 'stl_pending', api: 'stl_api_url'
 };
@@ -615,11 +856,9 @@ const I18N = {
     appTitle: 'Accueil sécurité chauffeurs',
     welcomeTitle: 'Bienvenue — Accueil sécurité',
     welcome: 'Vous arrivez sur le site {wh}. Avant tout chargement ou déchargement, lisez les consignes de sécurité puis signez ci-dessous.',
-    timeHint: 'Moins d\'une minute · aucune application à installer',
-    emergency: 'URGENCE : 112 · Pompiers 18 · SAMU 15',
     essentials: 'Points essentiels de sécurité',
     fullProtocol: 'Lire le protocole de sécurité complet',
-    showOriginal: '🇫🇷 Afficher le texte original français (référence)',
+    showOriginal: 'Afficher le texte original français (référence)',
     hideOriginal: 'Masquer le texte original français',
     originalNote: 'Texte original de référence. En cas de divergence, la version française fait foi.',
     version: 'Version du protocole',
@@ -627,7 +866,7 @@ const I18N = {
     lastName: 'Nom', firstName: 'Prénom', company: 'Nom de l\'entreprise de transport',
     accept: 'J\'ai lu et compris le protocole de sécurité de {wh} et je m\'engage à le respecter.',
     signature: 'Votre signature', signHint: 'Signez ici avec le doigt', clear: 'Effacer',
-    submit: '✅ Valider et signer', sending: 'Envoi en cours…',
+    submit: 'Valider et signer', sending: 'Envoi en cours…',
     errRequired: 'Champ obligatoire.', errAccept: 'Cochez la case pour confirmer la lecture du protocole.',
     errSignature: 'Merci de signer dans le cadre.', errForm: 'Veuillez compléter les éléments en rouge.',
     errServer: 'Erreur du serveur : ',
@@ -642,17 +881,15 @@ const I18N = {
     lblTime: 'Heure de signature', lblRef: 'Référence',
     newDriver: 'Nouveau chauffeur',
     privacy: 'Vos données (nom, entreprise, signature) sont utilisées uniquement par {co} pour la traçabilité de l\'accueil sécurité du site.',
-    notConfigured: '⚙️ Application en cours de configuration. Présentez-vous à l\'accueil.'
+    notConfigured: 'Application en cours de configuration. Présentez-vous à l\'accueil.'
   },
   en: {
     appTitle: 'Driver safety check-in',
     welcomeTitle: 'Welcome — Safety check-in',
     welcome: 'You are arriving at {wh}. Before any loading or unloading, read the safety rules and sign below.',
-    timeHint: 'Less than one minute · no app to install',
-    emergency: 'EMERGENCY: 112 · Fire 18 · Ambulance 15',
     essentials: 'Key safety rules',
     fullProtocol: 'Read the full safety protocol',
-    showOriginal: '🇫🇷 Show the original French text (reference)',
+    showOriginal: 'Show the original French text (reference)',
     hideOriginal: 'Hide the original French text',
     originalNote: 'Original reference text. In case of discrepancy, the French version prevails.',
     version: 'Protocol version',
@@ -660,7 +897,7 @@ const I18N = {
     lastName: 'Last name', firstName: 'First name', company: 'Transport company name',
     accept: 'I have read and understood the {wh} safety protocol and I agree to comply with it.',
     signature: 'Your signature', signHint: 'Sign here with your finger', clear: 'Clear',
-    submit: '✅ Confirm and sign', sending: 'Sending…',
+    submit: 'Confirm and sign', sending: 'Sending…',
     errRequired: 'Required field.', errAccept: 'Tick the box to confirm you have read the protocol.',
     errSignature: 'Please sign in the box.', errForm: 'Please complete the items in red.',
     errServer: 'Server error: ',
@@ -675,17 +912,15 @@ const I18N = {
     lblTime: 'Signature time', lblRef: 'Reference',
     newDriver: 'New driver',
     privacy: 'Your data (name, company, signature) is used only by {co} to record the site safety check-in.',
-    notConfigured: '⚙️ The application is being set up. Please go to reception.'
+    notConfigured: 'The application is being set up. Please go to reception.'
   },
   es: {
     appTitle: 'Acogida de seguridad para conductores',
     welcomeTitle: 'Bienvenido — Acogida de seguridad',
     welcome: 'Está llegando a {wh}. Antes de cualquier carga o descarga, lea las normas de seguridad y firme abajo.',
-    timeHint: 'Menos de un minuto · sin instalar ninguna aplicación',
-    emergency: 'EMERGENCIA: 112 · Bomberos 18 · SAMU 15',
     essentials: 'Normas de seguridad esenciales',
     fullProtocol: 'Leer el protocolo de seguridad completo',
-    showOriginal: '🇫🇷 Mostrar el texto original en francés (referencia)',
+    showOriginal: 'Mostrar el texto original en francés (referencia)',
     hideOriginal: 'Ocultar el texto original en francés',
     originalNote: 'Texto original de referencia. En caso de discrepancia, prevalece la versión francesa.',
     version: 'Versión del protocolo',
@@ -693,7 +928,7 @@ const I18N = {
     lastName: 'Apellido', firstName: 'Nombre', company: 'Nombre de la empresa de transporte',
     accept: 'He leído y comprendido el protocolo de seguridad de {wh} y me comprometo a respetarlo.',
     signature: 'Su firma', signHint: 'Firme aquí con el dedo', clear: 'Borrar',
-    submit: '✅ Validar y firmar', sending: 'Enviando…',
+    submit: 'Validar y firmar', sending: 'Enviando…',
     errRequired: 'Campo obligatorio.', errAccept: 'Marque la casilla para confirmar la lectura del protocolo.',
     errSignature: 'Por favor, firme en el recuadro.', errForm: 'Complete los elementos en rojo.',
     errServer: 'Error del servidor: ',
@@ -708,17 +943,15 @@ const I18N = {
     lblTime: 'Hora de la firma', lblRef: 'Referencia',
     newDriver: 'Nuevo conductor',
     privacy: 'Sus datos (nombre, empresa, firma) solo son utilizados por {co} para la trazabilidad de la acogida de seguridad del centro.',
-    notConfigured: '⚙️ Aplicación en configuración. Diríjase a la recepción.'
+    notConfigured: 'Aplicación en configuración. Diríjase a la recepción.'
   },
   pl: {
     appTitle: 'Instruktaż bezpieczeństwa kierowców',
     welcomeTitle: 'Witamy — Zasady bezpieczeństwa',
     welcome: 'Przyjeżdżasz do {wh}. Przed każdym załadunkiem lub rozładunkiem przeczytaj zasady bezpieczeństwa i podpisz poniżej.',
-    timeHint: 'Mniej niż minuta · bez instalowania aplikacji',
-    emergency: 'NAGŁY WYPADEK: 112 · Straż pożarna 18 · Pogotowie 15',
     essentials: 'Najważniejsze zasady bezpieczeństwa',
     fullProtocol: 'Przeczytaj pełny protokół bezpieczeństwa',
-    showOriginal: '🇫🇷 Pokaż oryginalny tekst francuski (wersja wiążąca)',
+    showOriginal: 'Pokaż oryginalny tekst francuski (wersja wiążąca)',
     hideOriginal: 'Ukryj oryginalny tekst francuski',
     originalNote: 'Oryginalny tekst referencyjny. W razie rozbieżności wiążąca jest wersja francuska.',
     version: 'Wersja protokołu',
@@ -726,7 +959,7 @@ const I18N = {
     lastName: 'Nazwisko', firstName: 'Imię', company: 'Nazwa firmy transportowej',
     accept: 'Przeczytałem(-am) i zrozumiałem(-am) protokół bezpieczeństwa {wh} i zobowiązuję się go przestrzegać.',
     signature: 'Twój podpis', signHint: 'Podpisz się tutaj palcem', clear: 'Wyczyść',
-    submit: '✅ Zatwierdź i podpisz', sending: 'Wysyłanie…',
+    submit: 'Zatwierdź i podpisz', sending: 'Wysyłanie…',
     errRequired: 'Pole obowiązkowe.', errAccept: 'Zaznacz pole, aby potwierdzić zapoznanie się z protokołem.',
     errSignature: 'Proszę podpisać się w ramce.', errForm: 'Uzupełnij elementy zaznaczone na czerwono.',
     errServer: 'Błąd serwera: ',
@@ -741,17 +974,15 @@ const I18N = {
     lblTime: 'Godzina podpisu', lblRef: 'Numer',
     newDriver: 'Nowy kierowca',
     privacy: 'Twoje dane (nazwisko, firma, podpis) są wykorzystywane wyłącznie przez {co} w celu rejestracji instruktażu bezpieczeństwa.',
-    notConfigured: '⚙️ Aplikacja jest w trakcie konfiguracji. Zgłoś się do recepcji.'
+    notConfigured: 'Aplikacja jest w trakcie konfiguracji. Zgłoś się do recepcji.'
   },
   ro: {
     appTitle: 'Instructaj de siguranță șoferi',
     welcomeTitle: 'Bun venit — Reguli de siguranță',
     welcome: 'Ajungeți la {wh}. Înainte de orice încărcare sau descărcare, citiți regulile de siguranță și semnați mai jos.',
-    timeHint: 'Mai puțin de un minut · fără aplicație de instalat',
-    emergency: 'URGENȚĂ: 112 · Pompieri 18 · Ambulanță 15',
     essentials: 'Reguli esențiale de siguranță',
     fullProtocol: 'Citiți protocolul de siguranță complet',
-    showOriginal: '🇫🇷 Afișați textul original în franceză (referință)',
+    showOriginal: 'Afișați textul original în franceză (referință)',
     hideOriginal: 'Ascundeți textul original în franceză',
     originalNote: 'Text original de referință. În caz de neconcordanță, versiunea franceză prevalează.',
     version: 'Versiunea protocolului',
@@ -759,7 +990,7 @@ const I18N = {
     lastName: 'Nume', firstName: 'Prenume', company: 'Numele firmei de transport',
     accept: 'Am citit și am înțeles protocolul de siguranță {wh} și mă angajez să îl respect.',
     signature: 'Semnătura dumneavoastră', signHint: 'Semnați aici cu degetul', clear: 'Ștergeți',
-    submit: '✅ Validați și semnați', sending: 'Se trimite…',
+    submit: 'Validați și semnați', sending: 'Se trimite…',
     errRequired: 'Câmp obligatoriu.', errAccept: 'Bifați căsuța pentru a confirma citirea protocolului.',
     errSignature: 'Vă rugăm să semnați în chenar.', errForm: 'Completați elementele marcate cu roșu.',
     errServer: 'Eroare de server: ',
@@ -774,7 +1005,7 @@ const I18N = {
     lblTime: 'Ora semnării', lblRef: 'Referință',
     newDriver: 'Șofer nou',
     privacy: 'Datele dumneavoastră (nume, firmă, semnătură) sunt folosite exclusiv de {co} pentru trasabilitatea instructajului de siguranță.',
-    notConfigured: '⚙️ Aplicația este în curs de configurare. Prezentați-vă la recepție.'
+    notConfigured: 'Aplicația este în curs de configurare. Prezentați-vă la recepție.'
   }
 };
 
@@ -786,248 +1017,248 @@ const I18N = {
              "- Texte" = puce, autre ligne = paragraphe.
    ============================================================================= */
 const DEFAULT_PROTOCOL = {
-fr: `## 📋 Protocole de sécurité — Opérations de chargement / déchargement
+fr: `## Protocole de sécurité — Opérations de chargement / déchargement
 Dispositions générales :
 - En accord avec les prescriptions des articles R 4515-4 à R 4515-11 du Code du Travail, les parties signataires s'engagent à tenir à ce jour le présent protocole de sécurité en fonction des modifications qui pourraient intervenir pendant la durée de la prestation.
 - Le transporteur s'engage à transmettre toutes les informations nécessaires au bon déroulement de l'opération à tout nouveau chauffeur amené à pénétrer sur le site.
 - Les signataires s'engagent à respecter les prescriptions du présent protocole ainsi que celles figurant dans les documents joints. Toute information modifiant ce protocole sera annexée ou donnera lieu à la rédaction d'un nouveau protocole.
 
-## 🏢 Entreprise d'accueil (EA)
+## Entreprise d'accueil (EA)
 STL transport — 189, Rue Latecoère - BP 30 103 — ZI TORREMILLA — 66000 PERPIGNAN
 Tél. 04 49 04 04 07 — Mail : contact@stl-eu.com
 Responsable du lieu où s'effectue l'opération de chargement ou de déchargement : François Vetil
 
-## 🕗 Horaires d'ouverture de l'établissement aux transporteurs
+## Horaires d'ouverture de l'établissement aux transporteurs
 Du lundi au vendredi de 08h00-12h / 14h-17h00
 
-## 🚚 Observations particulières
-!! 🔔 Sonner au portail pour se présenter.
+## Observations particulières
+!! [bell-ring] Sonner au portail pour se présenter.
 - Utilisation des places de parking prévues.
-!! 🅿️ Ne pas stationner à l'intérieur de l'enceinte.
+!! [circle-parking-off] Ne pas stationner à l'intérieur de l'enceinte.
 - Se garer en marche arrière prêt à partir.
-!! 🚷 Aucune personne extérieure à STL TRANSPORT ne peut circuler librement dans le bâtiment.
-!! 🧾 Les chauffeurs doivent se présenter à l'accueil du dépôt avant le chargement / déchargement.
-!! ✋ Aucun lot ne doit être chargé sans l'accord du chef de quai.
+!! [user-round-x] Aucune personne extérieure à STL TRANSPORT ne peut circuler librement dans le bâtiment.
+!! [clipboard-check] Les chauffeurs doivent se présenter à l'accueil du dépôt avant le chargement / déchargement.
+!! [hand] Aucun lot ne doit être chargé sans l'accord du chef de quai.
 - Les chauffeurs doivent vérifier que le lot chargé corresponde bien aux quantités mentionnées sur la lettre de voiture et indiquer leur nom et le numéro d'immatriculation du camion.
 
-## 🦺 Protection des travailleurs
-!! 🥾 Chaussures de sécurité.
-!! 🦺 Port du gilet fluo.
+## Protection des travailleurs
+!! [shoe] Chaussures de sécurité.
+!! [vest] Port du gilet fluo.
 
-## ⛔ Interdictions
-!! 🚭 Interdiction de fumer à l'intérieur des bâtiments.
-!! 🚜 Interdiction d'évoluer dans la zone d'action des matériels de manutention.
-!! ⚠️ Interdiction de sauter en bas du quai.
+## Interdictions
+!! [cigarette-off] Interdiction de fumer à l'intérieur des bâtiments.
+!! [forklift] Interdiction d'évoluer dans la zone d'action des matériels de manutention.
+!! [triangle-alert] Interdiction de sauter en bas du quai.
 - Interdiction de jeter tout déchet au sol dans l'entrepôt ainsi que la cour extérieure.
 
-## ✅ Consignes
-!! 🛑 Les ouvertures et fermetures des portes de remorques ou camions doivent s'effectuer véhicule à l'arrêt, moteur coupé, frein à main serré, cale sous les roues tractrices.
-!! 🚨 En cas d'incendie ou accident faire le : 18 ou 112, 15 SAMU.
+## Consignes
+!! [circle-stop] Les ouvertures et fermetures des portes de remorques ou camions doivent s'effectuer véhicule à l'arrêt, moteur coupé, frein à main serré, cale sous les roues tractrices.
+!! [siren] En cas d'incendie ou accident faire le : 18 ou 112, 15 SAMU.
 - Respecter les voies de circulation et les marquages au sol.
 
-## 🏗️ Matériel mis à disposition et documents affichés
+## Matériel mis à disposition et documents affichés
 - Matériel mis à disposition de l'entreprise : quai niveleur, transpalette électrique, transpalette manuel.
-!! 🚫 L'entreprise d'accueil interdit toute utilisation de son matériel de manutention par le personnel de l'entreprise de transport, sauf les mentions/équipements ci-dessus.
+!! [ban] L'entreprise d'accueil interdit toute utilisation de son matériel de manutention par le personnel de l'entreprise de transport, sauf les mentions/équipements ci-dessus.
 - L'entreprise d'accueil et l'entreprise de transport s'engagent à mettre à disposition du matériel conforme à la réglementation, en bon état, contrôlé et suivi.
 - Documents affichés : plans (accès, circulation, évacuation) ; consignes d'urgence en cas d'incendie, d'accident ; N° Pompiers, SAMU, Police, N° de téléphone à contacter.
 
-## 🧼 Hygiène
+## Hygiène
 - Le lavage des mains est fortement conseillé après l'opération de chargement ou de déchargement.
 - L'intérieur de la semi-remorque doit être propre et sans odeurs.`,
 
-en: `## 📋 Safety protocol — Loading / unloading operations
+en: `## Safety protocol — Loading / unloading operations
 General provisions:
 - In accordance with Articles R 4515-4 to R 4515-11 of the French Labour Code, the signatory parties undertake to keep this safety protocol up to date according to any changes that may occur during the service.
 - The carrier undertakes to pass on all the information needed for the operation to run smoothly to every new driver entering the site.
 - The signatories undertake to comply with the requirements of this protocol and of the attached documents. Any information modifying this protocol will be appended or will lead to a new protocol being drawn up.
 
-## 🏢 Host company
+## Host company
 STL transport — 189, Rue Latecoère - BP 30 103 — ZI TORREMILLA — 66000 PERPIGNAN (France)
 Tel. +33 4 49 04 04 07 — E-mail: contact@stl-eu.com
 Person in charge of the loading / unloading area: François Vetil
 
-## 🕗 Opening hours for carriers
+## Opening hours for carriers
 Monday to Friday, 08:00–12:00 / 14:00–17:00
 
-## 🚚 Specific instructions
-!! 🔔 Ring at the gate to announce yourself.
+## Specific instructions
+!! [bell-ring] Ring at the gate to announce yourself.
 - Use the designated parking spaces.
-!! 🅿️ Do not park inside the premises.
+!! [circle-parking-off] Do not park inside the premises.
 - Park in reverse, ready to leave.
-!! 🚷 No person from outside STL TRANSPORT may move freely inside the building.
-!! 🧾 Drivers must report to the depot reception before loading / unloading.
-!! ✋ No goods may be loaded without the dock manager's approval.
+!! [user-round-x] No person from outside STL TRANSPORT may move freely inside the building.
+!! [clipboard-check] Drivers must report to the depot reception before loading / unloading.
+!! [hand] No goods may be loaded without the dock manager's approval.
 - Drivers must check that the loaded goods match the quantities on the consignment note (CMR) and write their name and the truck registration number.
 
-## 🦺 Worker protection
-!! 🥾 Safety shoes.
-!! 🦺 High-visibility vest.
+## Worker protection
+!! [shoe] Safety shoes.
+!! [vest] High-visibility vest.
 
-## ⛔ Prohibited
-!! 🚭 No smoking inside the buildings.
-!! 🚜 Do not enter the operating area of handling equipment.
-!! ⚠️ Do not jump down from the loading dock.
+## Prohibited
+!! [cigarette-off] No smoking inside the buildings.
+!! [forklift] Do not enter the operating area of handling equipment.
+!! [triangle-alert] Do not jump down from the loading dock.
 - Do not throw any waste on the ground in the warehouse or in the outside yard.
 
-## ✅ Instructions
-!! 🛑 Trailer or truck doors must be opened and closed with the vehicle stopped, engine off, handbrake on and a chock under the drive wheels.
-!! 🚨 In case of fire or accident, call 18 or 112 — Ambulance (SAMU): 15.
+## Instructions
+!! [circle-stop] Trailer or truck doors must be opened and closed with the vehicle stopped, engine off, handbrake on and a chock under the drive wheels.
+!! [siren] In case of fire or accident, call 18 or 112 — Ambulance (SAMU): 15.
 - Follow the traffic lanes and floor markings.
 
-## 🏗️ Equipment provided and posted documents
+## Equipment provided and posted documents
 - Equipment made available to the carrier: dock leveller, electric pallet truck, manual pallet truck.
-!! 🚫 The host company forbids carrier staff from using any of its handling equipment, except the items listed above.
+!! [ban] The host company forbids carrier staff from using any of its handling equipment, except the items listed above.
 - The host company and the carrier undertake to provide equipment that complies with regulations, is in good condition, inspected and maintained.
 - Posted documents: site plans (access, traffic, evacuation); emergency instructions in case of fire or accident; fire brigade, ambulance and police numbers, and contact numbers.
 
-## 🧼 Hygiene
+## Hygiene
 - Washing your hands after loading or unloading is strongly recommended.
 - The inside of the semi-trailer must be clean and odour-free.`,
 
-es: `## 📋 Protocolo de seguridad — Operaciones de carga / descarga
+es: `## Protocolo de seguridad — Operaciones de carga / descarga
 Disposiciones generales:
 - De acuerdo con los artículos R 4515-4 a R 4515-11 del Código de Trabajo francés, las partes firmantes se comprometen a mantener actualizado el presente protocolo de seguridad en función de las modificaciones que puedan producirse durante la prestación.
 - El transportista se compromete a transmitir toda la información necesaria para el buen desarrollo de la operación a cualquier nuevo conductor que deba entrar en el centro.
 - Los firmantes se comprometen a respetar las prescripciones del presente protocolo y las de los documentos adjuntos. Toda información que modifique este protocolo se anexará o dará lugar a la redacción de un nuevo protocolo.
 
-## 🏢 Empresa de acogida
+## Empresa de acogida
 STL transport — 189, Rue Latecoère - BP 30 103 — ZI TORREMILLA — 66000 PERPIGNAN (Francia)
 Tel. +33 4 49 04 04 07 — Correo: contact@stl-eu.com
 Responsable de la zona de carga / descarga: François Vetil
 
-## 🕗 Horario de apertura para transportistas
+## Horario de apertura para transportistas
 De lunes a viernes, de 08:00 a 12:00 / de 14:00 a 17:00
 
-## 🚚 Observaciones particulares
-!! 🔔 Llamar al timbre del portón para presentarse.
+## Observaciones particulares
+!! [bell-ring] Llamar al timbre del portón para presentarse.
 - Utilizar las plazas de aparcamiento previstas.
-!! 🅿️ No estacionar dentro del recinto.
+!! [circle-parking-off] No estacionar dentro del recinto.
 - Aparcar marcha atrás, listo para salir.
-!! 🚷 Ninguna persona ajena a STL TRANSPORT puede circular libremente por el edificio.
-!! 🧾 Los conductores deben presentarse en la recepción del depósito antes de la carga / descarga.
-!! ✋ No se debe cargar ningún lote sin la autorización del jefe de muelle.
+!! [user-round-x] Ninguna persona ajena a STL TRANSPORT puede circular libremente por el edificio.
+!! [clipboard-check] Los conductores deben presentarse en la recepción del depósito antes de la carga / descarga.
+!! [hand] No se debe cargar ningún lote sin la autorización del jefe de muelle.
 - Los conductores deben comprobar que la mercancía cargada corresponde a las cantidades indicadas en la carta de porte (CMR) e indicar su nombre y la matrícula del camión.
 
-## 🦺 Protección de los trabajadores
-!! 🥾 Calzado de seguridad.
-!! 🦺 Uso del chaleco reflectante.
+## Protección de los trabajadores
+!! [shoe] Calzado de seguridad.
+!! [vest] Uso del chaleco reflectante.
 
-## ⛔ Prohibiciones
-!! 🚭 Prohibido fumar dentro de los edificios.
-!! 🚜 Prohibido circular en la zona de trabajo de los equipos de manutención.
-!! ⚠️ Prohibido saltar desde el muelle.
+## Prohibiciones
+!! [cigarette-off] Prohibido fumar dentro de los edificios.
+!! [forklift] Prohibido circular en la zona de trabajo de los equipos de manutención.
+!! [triangle-alert] Prohibido saltar desde el muelle.
 - Prohibido tirar residuos al suelo en el almacén y en el patio exterior.
 
-## ✅ Instrucciones
-!! 🛑 Las puertas de remolques o camiones deben abrirse y cerrarse con el vehículo parado, motor apagado, freno de mano echado y calzo bajo las ruedas motrices.
-!! 🚨 En caso de incendio o accidente, llamar al 18 o al 112 — SAMU (urgencias médicas): 15.
+## Instrucciones
+!! [circle-stop] Las puertas de remolques o camiones deben abrirse y cerrarse con el vehículo parado, motor apagado, freno de mano echado y calzo bajo las ruedas motrices.
+!! [siren] En caso de incendio o accidente, llamar al 18 o al 112 — SAMU (urgencias médicas): 15.
 - Respetar las vías de circulación y las marcas en el suelo.
 
-## 🏗️ Material disponible y documentos expuestos
+## Material disponible y documentos expuestos
 - Material puesto a disposición del transportista: muelle nivelador, transpaleta eléctrica, transpaleta manual.
-!! 🚫 La empresa de acogida prohíbe al personal del transportista utilizar su material de manutención, salvo los equipos indicados arriba.
+!! [ban] La empresa de acogida prohíbe al personal del transportista utilizar su material de manutención, salvo los equipos indicados arriba.
 - La empresa de acogida y el transportista se comprometen a poner a disposición material conforme a la normativa, en buen estado, revisado y mantenido.
 - Documentos expuestos: planos (acceso, circulación, evacuación); instrucciones de emergencia en caso de incendio o accidente; números de bomberos, SAMU, policía y teléfonos de contacto.
 
-## 🧼 Higiene
+## Higiene
 - Se recomienda encarecidamente lavarse las manos después de la carga o descarga.
 - El interior del semirremolque debe estar limpio y sin olores.`,
 
-pl: `## 📋 Protokół bezpieczeństwa — Operacje załadunku / rozładunku
+pl: `## Protokół bezpieczeństwa — Operacje załadunku / rozładunku
 Postanowienia ogólne:
 - Zgodnie z art. R 4515-4 do R 4515-11 francuskiego Kodeksu pracy strony podpisujące zobowiązują się do aktualizowania niniejszego protokołu bezpieczeństwa w zależności od zmian, które mogą wystąpić w trakcie świadczenia usługi.
 - Przewoźnik zobowiązuje się przekazać wszystkie informacje niezbędne do prawidłowego przebiegu operacji każdemu nowemu kierowcy wjeżdżającemu na teren zakładu.
 - Sygnatariusze zobowiązują się przestrzegać wymagań niniejszego protokołu oraz załączonych dokumentów. Każda informacja zmieniająca ten protokół zostanie dołączona jako aneks lub spowoduje sporządzenie nowego protokołu.
 
-## 🏢 Firma przyjmująca
+## Firma przyjmująca
 STL transport — 189, Rue Latecoère - BP 30 103 — ZI TORREMILLA — 66000 PERPIGNAN (Francja)
 Tel. +33 4 49 04 04 07 — E-mail: contact@stl-eu.com
 Osoba odpowiedzialna za strefę załadunku / rozładunku: François Vetil
 
-## 🕗 Godziny otwarcia dla przewoźników
+## Godziny otwarcia dla przewoźników
 Od poniedziałku do piątku: 08:00–12:00 / 14:00–17:00
 
-## 🚚 Uwagi szczególne
-!! 🔔 Zadzwoń przy bramie, aby się zgłosić.
+## Uwagi szczególne
+!! [bell-ring] Zadzwoń przy bramie, aby się zgłosić.
 - Korzystaj z wyznaczonych miejsc parkingowych.
-!! 🅿️ Nie parkuj na terenie wewnątrz ogrodzenia.
+!! [circle-parking-off] Nie parkuj na terenie wewnątrz ogrodzenia.
 - Parkuj tyłem, gotowy do odjazdu.
-!! 🚷 Żadna osoba spoza STL TRANSPORT nie może swobodnie poruszać się po budynku.
-!! 🧾 Kierowcy muszą zgłosić się do recepcji magazynu przed załadunkiem / rozładunkiem.
-!! ✋ Żaden ładunek nie może być załadowany bez zgody kierownika rampy.
+!! [user-round-x] Żadna osoba spoza STL TRANSPORT nie może swobodnie poruszać się po budynku.
+!! [clipboard-check] Kierowcy muszą zgłosić się do recepcji magazynu przed załadunkiem / rozładunkiem.
+!! [hand] Żaden ładunek nie może być załadowany bez zgody kierownika rampy.
 - Kierowcy muszą sprawdzić, czy załadowany towar odpowiada ilościom podanym w liście przewozowym (CMR), oraz wpisać swoje nazwisko i numer rejestracyjny pojazdu.
 
-## 🦺 Ochrona pracowników
-!! 🥾 Obuwie ochronne.
-!! 🦺 Kamizelka odblaskowa.
+## Ochrona pracowników
+!! [shoe] Obuwie ochronne.
+!! [vest] Kamizelka odblaskowa.
 
-## ⛔ Zakazy
-!! 🚭 Zakaz palenia wewnątrz budynków.
-!! 🚜 Zakaz przebywania w strefie pracy urządzeń do transportu (wózki widłowe, paleciaki).
-!! ⚠️ Zakaz zeskakiwania z rampy.
+## Zakazy
+!! [cigarette-off] Zakaz palenia wewnątrz budynków.
+!! [forklift] Zakaz przebywania w strefie pracy urządzeń do transportu (wózki widłowe, paleciaki).
+!! [triangle-alert] Zakaz zeskakiwania z rampy.
 - Zakaz wyrzucania jakichkolwiek odpadów na podłogę w magazynie oraz na placu zewnętrznym.
 
-## ✅ Zalecenia
-!! 🛑 Drzwi naczepy lub ciężarówki otwierać i zamykać tylko przy zatrzymanym pojeździe, wyłączonym silniku, zaciągniętym hamulcu ręcznym i z klinem pod kołami napędowymi.
-!! 🚨 W razie pożaru lub wypadku dzwoń pod 18 lub 112 — pogotowie (SAMU): 15.
+## Zalecenia
+!! [circle-stop] Drzwi naczepy lub ciężarówki otwierać i zamykać tylko przy zatrzymanym pojeździe, wyłączonym silniku, zaciągniętym hamulcu ręcznym i z klinem pod kołami napędowymi.
+!! [siren] W razie pożaru lub wypadku dzwoń pod 18 lub 112 — pogotowie (SAMU): 15.
 - Przestrzegaj dróg komunikacyjnych i oznakowania poziomego.
 
-## 🏗️ Udostępniony sprzęt i wywieszone dokumenty
+## Udostępniony sprzęt i wywieszone dokumenty
 - Sprzęt udostępniony przewoźnikowi: rampa wyrównawcza, elektryczny wózek paletowy, ręczny wózek paletowy.
-!! 🚫 Firma przyjmująca zabrania personelowi przewoźnika korzystania z jej sprzętu do transportu, z wyjątkiem urządzeń wymienionych powyżej.
+!! [ban] Firma przyjmująca zabrania personelowi przewoźnika korzystania z jej sprzętu do transportu, z wyjątkiem urządzeń wymienionych powyżej.
 - Firma przyjmująca i przewoźnik zobowiązują się udostępniać sprzęt zgodny z przepisami, w dobrym stanie, kontrolowany i serwisowany.
 - Wywieszone dokumenty: plany (dojazd, ruch, ewakuacja); instrukcje postępowania w razie pożaru lub wypadku; numery straży pożarnej, pogotowia, policji i telefony kontaktowe.
 
-## 🧼 Higiena
+## Higiena
 - Zdecydowanie zaleca się umycie rąk po załadunku lub rozładunku.
 - Wnętrze naczepy musi być czyste i bez zapachów.`,
 
-ro: `## 📋 Protocol de siguranță — Operațiuni de încărcare / descărcare
+ro: `## Protocol de siguranță — Operațiuni de încărcare / descărcare
 Dispoziții generale:
 - În conformitate cu articolele R 4515-4 – R 4515-11 din Codul Muncii francez, părțile semnatare se angajează să mențină la zi prezentul protocol de siguranță în funcție de modificările care pot interveni pe durata prestației.
 - Transportatorul se angajează să transmită toate informațiile necesare bunei desfășurări a operațiunii oricărui șofer nou care intră pe amplasament.
 - Semnatarii se angajează să respecte prevederile prezentului protocol, precum și pe cele din documentele anexate. Orice informație care modifică acest protocol va fi anexată sau va duce la redactarea unui nou protocol.
 
-## 🏢 Firma gazdă
+## Firma gazdă
 STL transport — 189, Rue Latecoère - BP 30 103 — ZI TORREMILLA — 66000 PERPIGNAN (Franța)
 Tel. +33 4 49 04 04 07 — E-mail: contact@stl-eu.com
 Responsabil al zonei de încărcare / descărcare: François Vetil
 
-## 🕗 Program pentru transportatori
+## Program pentru transportatori
 De luni până vineri: 08:00–12:00 / 14:00–17:00
 
-## 🚚 Observații speciale
-!! 🔔 Sunați la poartă pentru a vă prezenta.
+## Observații speciale
+!! [bell-ring] Sunați la poartă pentru a vă prezenta.
 - Folosiți locurile de parcare prevăzute.
-!! 🅿️ Nu staționați în interiorul incintei.
+!! [circle-parking-off] Nu staționați în interiorul incintei.
 - Parcați cu spatele, pregătit de plecare.
-!! 🚷 Nicio persoană din afara STL TRANSPORT nu poate circula liber în clădire.
-!! 🧾 Șoferii trebuie să se prezinte la recepția depozitului înainte de încărcare / descărcare.
-!! ✋ Niciun lot nu poate fi încărcat fără acordul șefului de rampă.
+!! [user-round-x] Nicio persoană din afara STL TRANSPORT nu poate circula liber în clădire.
+!! [clipboard-check] Șoferii trebuie să se prezinte la recepția depozitului înainte de încărcare / descărcare.
+!! [hand] Niciun lot nu poate fi încărcat fără acordul șefului de rampă.
 - Șoferii trebuie să verifice că marfa încărcată corespunde cantităților din scrisoarea de trăsură (CMR) și să își treacă numele și numărul de înmatriculare al camionului.
 
-## 🦺 Protecția lucrătorilor
-!! 🥾 Încălțăminte de protecție.
-!! 🦺 Purtarea vestei reflectorizante.
+## Protecția lucrătorilor
+!! [shoe] Încălțăminte de protecție.
+!! [vest] Purtarea vestei reflectorizante.
 
-## ⛔ Interdicții
-!! 🚭 Fumatul interzis în interiorul clădirilor.
-!! 🚜 Interzis accesul în zona de lucru a echipamentelor de manipulare.
-!! ⚠️ Interzis să săriți de pe rampă.
+## Interdicții
+!! [cigarette-off] Fumatul interzis în interiorul clădirilor.
+!! [forklift] Interzis accesul în zona de lucru a echipamentelor de manipulare.
+!! [triangle-alert] Interzis să săriți de pe rampă.
 - Interzisă aruncarea oricăror deșeuri pe jos în depozit și în curtea exterioară.
 
-## ✅ Instrucțiuni
-!! 🛑 Ușile remorcilor sau camioanelor se deschid și se închid doar cu vehiculul oprit, motorul oprit, frâna de mână trasă și cală sub roțile motoare.
-!! 🚨 În caz de incendiu sau accident sunați la 18 sau 112 — Ambulanță (SAMU): 15.
+## Instrucțiuni
+!! [circle-stop] Ușile remorcilor sau camioanelor se deschid și se închid doar cu vehiculul oprit, motorul oprit, frâna de mână trasă și cală sub roțile motoare.
+!! [siren] În caz de incendiu sau accident sunați la 18 sau 112 — Ambulanță (SAMU): 15.
 - Respectați căile de circulație și marcajele de pe sol.
 
-## 🏗️ Echipamente puse la dispoziție și documente afișate
+## Echipamente puse la dispoziție și documente afișate
 - Echipamente puse la dispoziția transportatorului: rampă niveloare, transpalet electric, transpalet manual.
-!! 🚫 Firma gazdă interzice personalului transportatorului folosirea echipamentelor sale de manipulare, cu excepția celor enumerate mai sus.
+!! [ban] Firma gazdă interzice personalului transportatorului folosirea echipamentelor sale de manipulare, cu excepția celor enumerate mai sus.
 - Firma gazdă și transportatorul se angajează să pună la dispoziție echipamente conforme cu reglementările, în stare bună, verificate și întreținute.
 - Documente afișate: planuri (acces, circulație, evacuare); instrucțiuni de urgență în caz de incendiu sau accident; numerele pompierilor, ambulanței, poliției și telefoane de contact.
 
-## 🧼 Igienă
+## Igienă
 - Spălarea mâinilor după încărcare sau descărcare este puternic recomandată.
 - Interiorul semiremorcii trebuie să fie curat și fără mirosuri.`
 };
@@ -1144,7 +1375,8 @@ function renderLangBar() {
     b.type = 'button';
     b.setAttribute('aria-pressed', String(l.code === state.lang));
     b.setAttribute('lang', l.code);
-    b.innerHTML = '<span aria-hidden="true">' + l.flag + '</span>' + l.label;
+    b.setAttribute('aria-label', l.name);
+    b.innerHTML = '<img src="assets/icons/flag-' + l.flag + '.svg" alt="" width="20" height="20">' + l.label;
     b.addEventListener('click', () => setLang(l.code));
     bar.appendChild(b);
   });
@@ -1157,39 +1389,49 @@ function setLang(code) {
   renderDriver();
 }
 
-/** Transforme le texte balisé du protocole en HTML (et extrait les points critiques). */
+/** Transforme le texte balisé du protocole (et extrait les points essentiels pour le résumé).
+    "!! [nom-icone] Texte" : l'icône (fichier de assets/icons) n'apparaît que dans le résumé.
+    Les emojis éventuels (anciens textes personnalisés) sont convertis ou retirés. */
+const EMOJI_RE = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F\u200D]/gu;
+function stripEmoji(t) { return String(t).replace(EMOJI_RE, '').replace(/\s{2,}/g, ' ').trim(); }
 function parseProtocol(text) {
   const sections = []; const criticals = [];
   let cur = null;
-  const ensure = () => { if (!cur) { cur = { title: '', icon: '', items: [] }; sections.push(cur); } };
+  const ensure = () => { if (!cur) { cur = { title: '', items: [] }; sections.push(cur); } };
   String(text || '').split(/\r?\n/).forEach((raw) => {
     const line = raw.trim();
     if (!line) return;
     if (line.startsWith('## ')) {
-      const rest = line.slice(3).trim();
-      const m = rest.match(/^(\S+)\s+(.*)$/);
-      const isIcon = m && !/[\p{L}\p{N}]/u.test(m[1]);
-      cur = { icon: isIcon ? m[1] : '', title: isIcon ? m[2] : rest, items: [] };
+      cur = { title: stripEmoji(line.slice(3)), items: [] };
       sections.push(cur);
     } else if (line.startsWith('!!')) {
       ensure();
-      const rest = line.replace(/^!!\s*/, '');
-      const m = rest.match(/^(\S+)\s+(.*)$/);
-      const isIcon = m && !/[\p{L}\p{N}]/u.test(m[1]);
-      const item = { type: 'crit', icon: isIcon ? m[1] : '⚠️', text: isIcon ? m[2] : rest };
+      let rest = line.replace(/^!!\s*/, '');
+      let icon = DEFAULT_CRIT_ICON;
+      const m = rest.match(/^\[([a-z0-9-]+)\]\s*/);
+      if (m) { icon = m[1]; rest = rest.slice(m[0].length); }
+      else {
+        const first = rest.split(/\s+/)[0];
+        if (LEGACY_ICONS[first]) { icon = LEGACY_ICONS[first]; rest = rest.slice(first.length); }
+      }
+      const item = { type: 'crit', icon, text: stripEmoji(rest) };
       cur.items.push(item); criticals.push(item);
     } else if (/^[-•*]\s+/.test(line)) {
-      ensure(); cur.items.push({ type: 'li', text: line.replace(/^[-•*]\s+/, '') });
+      ensure(); cur.items.push({ type: 'li', text: stripEmoji(line.replace(/^[-•*]\s+/, '')) });
     } else {
-      ensure(); cur.items.push({ type: 'p', text: line });
+      ensure(); cur.items.push({ type: 'p', text: stripEmoji(line) });
     }
   });
   return { sections, criticals };
 }
+function iconSvg(name) {
+  const id = /^[a-z0-9-]+$/.test(name) && document.getElementById('i-' + name) ? name : DEFAULT_CRIT_ICON;
+  return '<svg class="i" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
+}
 function protocolHtml(parsed) {
   return parsed.sections.map((s) => {
     let html = '<div class="psec">';
-    if (s.title) html += '<h3>' + (s.icon ? '<span aria-hidden="true">' + esc(s.icon) + '</span>' : '') + esc(s.title) + '</h3>';
+    if (s.title) html += '<h3>' + esc(s.title) + '</h3>';
     let inList = false;
     s.items.forEach((it) => {
       if (it.type === 'p') {
@@ -1197,9 +1439,8 @@ function protocolHtml(parsed) {
         html += '<p>' + esc(it.text) + '</p>';
       } else {
         if (!inList) { html += '<ul>'; inList = true; }
-        html += it.type === 'crit'
-          ? '<li class="pcrit"><span aria-hidden="true">' + esc(it.icon) + '</span><span>' + esc(it.text) + '</span></li>'
-          : '<li>' + esc(it.text) + '</li>';
+        // Protocole complet : aucun surlignage ni icône, les points essentiels sont des puces comme les autres
+        html += '<li>' + esc(it.text) + '</li>';
       }
     });
     if (inList) html += '</ul>';
@@ -1211,7 +1452,6 @@ function renderDriver() {
   // Textes statiques traduits
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.getAttribute('data-i18n')); });
   $('brandWarehouse').textContent = state.cfg.warehouse;
-  $('brandLogo').textContent = (state.cfg.company || 'STL').slice(0, 5).toUpperCase();
   $('welcomeText').textContent = t('welcome');
   $('acceptText').textContent = t('accept');
   $('privacyText').textContent = t('privacy');
@@ -1220,7 +1460,7 @@ function renderDriver() {
   // Protocole dans la langue choisie
   const parsed = parseProtocol(protocolText(state.lang));
   $('critList').innerHTML = parsed.criticals.map((c) =>
-    '<li class="crit"><span class="ico" aria-hidden="true">' + esc(c.icon) + '</span><span>' + esc(c.text) + '</span></li>'
+    '<li class="crit"><span class="ico">' + iconSvg(c.icon) + '</span><span>' + esc(c.text) + '</span></li>'
   ).join('');
   $('protoBody').innerHTML = protocolHtml(parsed);
   $('protoBody').setAttribute('lang', state.lang);
@@ -1245,7 +1485,11 @@ function renderDriver() {
 class SignaturePad {
   constructor(canvas, box) {
     this.c = canvas; this.box = box; this.ctx = canvas.getContext('2d');
-    this.strokes = []; this.current = null; this.color = '#0b1f44';
+    this.strokes = []; this.current = null;
+    // Couleurs lues dans les jetons CSS (--sig-ink, --paper) : une seule source de vérité
+    const cs = getComputedStyle(document.documentElement);
+    this.color = cs.getPropertyValue('--sig-ink').trim() || '#0b1f44';
+    this.paper = cs.getPropertyValue('--paper').trim() || '#ffffff';
     this.resize = this.resize.bind(this);
     if (window.ResizeObserver) new ResizeObserver(this.resize).observe(canvas);
     else window.addEventListener('resize', this.resize);
@@ -1364,7 +1608,7 @@ class SignaturePad {
     const out = document.createElement('canvas');
     out.width = Math.max(1, Math.round(w * scale)); out.height = Math.max(1, Math.round(h * scale));
     const ctx = out.getContext('2d');
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, out.width, out.height);
+    ctx.fillStyle = this.paper; ctx.fillRect(0, 0, out.width, out.height);
     this.renderTo(ctx, scale, b.minX - padPx, b.minY - padPx);
     return out.toDataURL('image/png');
   }
@@ -1557,7 +1801,7 @@ function logout() {
 }
 
 function selectTab(id) {
-  document.querySelectorAll('.tabs [role=tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+  document.querySelectorAll('.tabs [role=tab]').forEach((b) => { const on = b.dataset.tab === id; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; b.setAttribute('aria-controls', b.dataset.tab); });
   ['tabHistory', 'tabSettings', 'tabQr'].forEach((p) => { $(p).hidden = p !== id; });
   if (id === 'tabSettings') loadSettings();
   if (id === 'tabQr') renderQr();
@@ -1631,7 +1875,7 @@ function applyFilters() {
       '<td>' + esc(r.entreprise) + '</td>' +
       '<td>' + esc(r.entrepot) + '</td>' +
       '<td>' + (r.thumb ? '<img src="' + esc(r.thumb) + '" alt="Signature de ' + esc(r.nom) + '" data-i="' + i + '" loading="lazy">' : (r.fileUrl ? '<a href="' + esc(r.fileUrl) + '" target="_blank" rel="noopener">Voir</a>' : '—')) + '</td>' +
-      '<td>' + (r.emailStatus === 'Envoyé' ? '<span class="tag ok">✔ Envoyé</span>' : '<span class="tag ko" title="' + esc(r.emailStatus) + '">✖ ' + esc(r.emailStatus || '?').slice(0, 20) + '</span>') + '</td>' +
+      '<td>' + (r.emailStatus === 'Envoyé' ? '<span class="tag ok">' + iconSvg('check') + 'Envoyé</span>' : '<span class="tag ko" title="' + esc(r.emailStatus) + '">' + iconSvg('x') + esc(r.emailStatus || '?').slice(0, 20) + '</span>') + '</td>' +
     '</tr>'
   ).join('');
 }
@@ -1718,7 +1962,7 @@ function renderProtoLangTabs() {
   LANGS.forEach((l) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = l.code === settingsDraft.lang ? 'on' : '';
-    b.textContent = l.flag + ' ' + l.label + (l.code === 'fr' ? ' (référence)' : '');
+    b.textContent = l.label + (l.code === 'fr' ? ' (référence)' : '');
     b.addEventListener('click', () => {
       settingsDraft.protocol[settingsDraft.lang] = $('sProtocol').value;
       settingsDraft.lang = l.code; renderProtoLangTabs();
@@ -1761,7 +2005,7 @@ async function saveSettings(e) {
     $('sNewPin').value = ''; $('sNewPin2').value = '';
     store.set(LS.cfg, res); applyConfig(res);
     $('settingsInfo').textContent = 'Version actuelle du protocole : ' + (res.protocolVersion || '—');
-    toast('✅ Paramètres enregistrés' + (p1 ? ' — nouveau code PIN actif' : ''));
+    toast('Paramètres enregistrés' + (p1 ? ' — nouveau code PIN actif' : ''));
   } catch (err) {
     if (err.message !== 'auth') toast('Erreur : ' + err.message, 5000);
   } finally {
@@ -1781,9 +2025,10 @@ function defaultQrUrl() {
 function makeQr(el, text, size) {
   el.innerHTML = '';
   if (typeof QRCode === 'undefined') {
-    el.innerHTML = '<p class="help">⚠️ Bibliothèque QR Code non chargée (vérifiez la connexion Internet), puis rechargez la page.</p>';
+    el.innerHTML = '<p class="help">Bibliothèque QR Code non chargée (vérifiez la connexion Internet), puis rechargez la page.</p>';
     return false;
   }
+  // Noir sur blanc volontairement : contraste maximal pour les lecteurs de QR Code
   new QRCode(el, { text, width: size, height: size, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
   return true;
 }
@@ -1794,7 +2039,6 @@ function renderQr() {
   makeQr($('qrPreview'), url, 480);
   // Affiche A4
   $('pWarehouse').textContent = state.cfg.warehouse;
-  $('pLogo').textContent = (state.cfg.company || 'STL').slice(0, 5).toUpperCase();
   $('pUrl').textContent = url;
   makeQr($('pQr'), url, 1000);
 }
@@ -1848,6 +2092,13 @@ function bindEvents() {
   // Admin
   $('logoutBtn').addEventListener('click', logout);
   document.querySelectorAll('.tabs [role=tab]').forEach((b) => b.addEventListener('click', () => selectTab(b.dataset.tab)));
+  document.querySelector('.tabs').addEventListener('keydown', (e) => {
+    const tabs = Array.from(document.querySelectorAll('.tabs [role=tab]'));
+    const i = tabs.indexOf(document.activeElement); if (i < 0) return;
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault(); const t2 = tabs[(next + tabs.length) % tabs.length]; t2.focus(); selectTab(t2.dataset.tab);
+  });
   ['fSearch', 'fPerson', 'fCompany', 'fDateFrom', 'fDateTo', 'fTimeFrom', 'fTimeTo'].forEach((id) => $(id).addEventListener('input', applyFilters));
   document.querySelectorAll('#datePresets button').forEach((b) => b.addEventListener('click', () => setDatePreset(b.dataset.preset)));
   document.querySelectorAll('#timePresets button').forEach((b) => b.addEventListener('click', () => setTimePreset(b.dataset.time)));
