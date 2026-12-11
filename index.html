@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+   STL — Accueil sécurité chauffeurs (application web mobile, sans installation)
+  ============================================================================
+   - Fichier unique autonome : HTML5 + CSS3 + JavaScript vanilla.
+   - Hébergement gratuit : GitHub Pages (ou tout hébergement statique).
+   - Backend gratuit : Google Apps Script (Code.gs) + Google Sheet + Gmail + Drive.
+   - Seule dépendance externe : qrcode.js (gratuit, chargé depuis cdnjs), utilisée
+     uniquement dans l'espace administrateur pour générer l'affiche.
+  ============================================================================
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2e59">
+<meta name="robots" content="noindex, nofollow">
+<title>Accueil sécurité chauffeurs — STL</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦺</text></svg>">
+<style>
+/* ==========================================================================
+   1. VARIABLES ET BASE — contrastes élevés pour une lecture en extérieur
+   ========================================================================== */
+:root{
+  --navy:#0b2e59; --navy-2:#123f78; --yellow:#ffd400; --ink:#0d1321; --muted:#4a5565;
+  --bg:#f2f4f7; --card:#ffffff; --line:#d5dbe4; --red:#c4161c; --red-bg:#fff0f0;
+  --green:#0f7b3f; --green-2:#0a5e30; --orange:#b45309; --radius:14px;
+  --tap:56px; /* hauteur des boutons (≥ 48 px exigés) */
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);
+  padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+
+/* ==========================================================================
+   2. EN-TÊTE + SÉLECTEUR DE LANGUE
+   ========================================================================== */
+.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.top .wrap{display:flex;align-items:center;gap:10px;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.logo{background:var(--yellow);color:var(--navy);font-weight:900;letter-spacing:.5px;border-radius:8px;padding:4px 8px;font-size:18px}
+.brand-txt{min-width:0}
+.brand-txt b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-txt small{display:block;font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.langs{display:flex;gap:4px;background:var(--navy);padding:0 14px 10px;max-width:720px;margin:0 auto}
+.langs button{flex:1;min-height:48px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:10px;
+  font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:4px 2px}
+.langs button span{font-size:20px}
+.langs button[aria-pressed="true"]{background:var(--yellow);color:var(--navy);border-color:var(--yellow)}
+
+/* ==========================================================================
+   3. CARTES, PROTOCOLE, POINTS CRITIQUES
+   ========================================================================== */
+.card{background:var(--card);border-radius:var(--radius);padding:18px 16px;margin:14px 0;box-shadow:0 1px 3px rgba(13,19,33,.08);border:1px solid var(--line)}
+h1{font-size:23px;line-height:1.25;margin:0 0 6px}
+h2{font-size:19px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.lead{margin:0;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#e8f5ee;color:var(--green-2);font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px;margin-top:10px}
+.emerg{display:flex;align-items:center;gap:10px;background:var(--red);color:#fff;font-weight:800;border-radius:12px;padding:12px 14px;margin:14px 0;font-size:16px}
+.emerg span{font-size:24px}
+.crit-grid{display:grid;grid-template-columns:1fr;gap:8px;margin:0;padding:0;list-style:none}
+@media(min-width:560px){.crit-grid{grid-template-columns:1fr 1fr}}
+.crit{display:flex;gap:12px;align-items:center;background:#fffbe6;border:2px solid #f2cf00;border-left:8px solid var(--yellow);border-radius:12px;padding:10px 12px;font-weight:650;font-size:16px;line-height:1.3}
+.crit .ico{font-size:30px;flex:0 0 40px;text-align:center}
+details.proto{border-radius:var(--radius);background:var(--card);border:1px solid var(--line);margin:14px 0;overflow:hidden}
+details.proto>summary{list-style:none;min-height:var(--tap);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;font-weight:800;font-size:17px;background:#e9eef6;color:var(--navy)}
+details.proto>summary::-webkit-details-marker{display:none}
+details.proto>summary::after{content:"▾";font-size:22px;transition:transform .2s}
+details.proto[open]>summary::after{transform:rotate(180deg)}
+.proto-body{padding:6px 16px 16px}
+.psec{padding:12px 0;border-bottom:1px solid var(--line)}
+.psec:last-child{border-bottom:0}
+.psec h3{margin:0 0 8px;font-size:17px;color:var(--navy);display:flex;gap:8px;align-items:center}
+.psec ul{margin:0;padding-left:20px}
+.psec li{margin:5px 0}
+.psec p{margin:5px 0}
+.psec .pcrit{list-style:none;margin:6px 0 6px -20px;background:var(--red-bg);border-left:5px solid var(--red);padding:8px 10px;border-radius:8px;font-weight:700;display:flex;gap:8px}
+.orig-btn{width:100%;min-height:48px;margin-top:10px;border:2px dashed var(--navy-2);background:#fff;color:var(--navy);border-radius:10px;font-weight:700}
+.orig{margin-top:10px;background:#f7f7f2;border:1px solid #ddd8b8;border-radius:10px;padding:4px 12px}
+.orig-note{font-size:13px;color:var(--muted);margin:8px 0 0}
+
+/* ==========================================================================
+   4. FORMULAIRE + SIGNATURE
+   ========================================================================== */
+.field{margin:0 0 14px}
+.field label{display:block;font-weight:750;margin-bottom:6px}
+.field label .req{color:var(--red)}
+.input{width:100%;min-height:var(--tap);border:2px solid #9aa5b5;border-radius:12px;padding:12px 14px;font-size:18px;background:#fff}
+.input:focus{border-color:var(--navy);outline:none;box-shadow:0 0 0 3px rgba(255,212,0,.6)}
+.invalid .input,.invalid .sig-box,.invalid.check{border-color:var(--red)!important;background:var(--red-bg)}
+.err{color:var(--red);font-weight:700;font-size:14px;margin-top:4px;display:none}
+.invalid .err{display:block}
+.check{display:flex;gap:12px;align-items:flex-start;border:2px solid #9aa5b5;border-radius:12px;padding:14px;cursor:pointer;background:#fff;font-weight:650;margin-bottom:6px}
+.check input{width:30px;height:30px;flex:0 0 30px;margin:0;accent-color:var(--green)}
+.sig-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.sig-head label{font-weight:750}
+.sig-box{position:relative;border:3px dashed #7d8aa0;border-radius:14px;background:#fff;height:210px;overflow:hidden}
+.sig-box canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-ms-touch-action:none;cursor:crosshair;display:block}
+.sig-hint{position:absolute;inset:auto 0 30px 0;text-align:center;color:#8a94a6;pointer-events:none;font-size:15px}
+.sig-line{position:absolute;left:24px;right:24px;bottom:56px;border-bottom:2px solid #c7cfdb;pointer-events:none}
+.sig-box.has-ink .sig-hint{display:none}
+.btn{min-height:var(--tap);border-radius:12px;border:0;padding:12px 18px;font-weight:800;font-size:18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn-block{width:100%}
+.btn-primary{background:var(--green);color:#fff;box-shadow:0 3px 0 var(--green-2)}
+.btn-primary:active{transform:translateY(2px);box-shadow:none}
+.btn-primary[disabled]{background:#7c8a80;box-shadow:none}
+.btn-light{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-yellow{background:var(--yellow);color:var(--navy)}
+.btn-red{background:var(--red);color:#fff}
+.btn-sm{min-height:48px;font-size:16px;padding:8px 14px}
+.form-msg{margin:12px 0 0;font-weight:700;color:var(--red);display:none}
+.form-msg.show{display:block}
+.privacy{font-size:13px;color:var(--muted);margin:12px 0 0}
+.banner{background:#fff4e5;border:2px solid var(--orange);color:#6b3205;border-radius:12px;padding:12px 14px;font-weight:700;margin:14px 0}
+.foot{text-align:center;padding:18px 0 30px;color:var(--muted);font-size:14px}
+.foot button{background:none;border:0;color:var(--muted);text-decoration:underline;min-height:48px;padding:8px 14px}
+.spinner{width:22px;height:22px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ==========================================================================
+   5. ÉCRAN DE CONFIRMATION (preuve visuelle à montrer à l'accueil)
+   ========================================================================== */
+.success{min-height:100vh;background:var(--green);color:#fff;padding:20px 14px 30px}
+.success .wrap{padding:0}
+.ok-badge{width:110px;height:110px;margin:10px auto 8px;border-radius:50%;background:#fff;color:var(--green);display:flex;align-items:center;justify-content:center;font-size:70px;font-weight:900;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}50%{box-shadow:0 0 0 18px rgba(255,255,255,0)}}
+.success h1{text-align:center;font-size:30px;margin:6px 0 0;line-height:1.15}
+.success .sub{text-align:center;font-size:24px;font-weight:900;color:var(--yellow);margin:2px 0 4px;text-transform:uppercase;letter-spacing:.5px}
+.success .fr-ref{text-align:center;font-size:14px;opacity:.9;margin:0 0 12px}
+.recap{background:#fff;color:var(--ink);border-radius:16px;padding:6px 16px;margin:14px 0}
+.recap div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.recap div:last-child{border-bottom:0}
+.recap dt{color:var(--muted);font-size:15px}
+.recap dd{margin:0;font-weight:800;text-align:right;font-size:17px;word-break:break-word}
+.live{display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.18);border-radius:12px;padding:10px;font-weight:800;font-size:18px}
+.live .dot{width:12px;height:12px;background:var(--yellow);border-radius:50%;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+.show-msg{text-align:center;font-weight:700;margin:14px 0}
+.mail-warn{background:rgba(0,0,0,.2);border-radius:10px;padding:8px 12px;font-size:14px;text-align:center}
+
+/* écran d'erreur réseau */
+.fail{min-height:100vh;background:#7a2e0b;color:#fff;padding:30px 14px}
+.fail .big{font-size:64px;text-align:center}
+
+/* ==========================================================================
+   6. ESPACE ADMINISTRATEUR
+   ========================================================================== */
+.admin-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 6px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}
+.tabs button{flex:1;min-height:52px;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:12px;font-weight:800;white-space:nowrap;padding:8px 12px;font-size:15px}
+.tabs button[aria-selected="true"]{background:var(--navy);color:#fff}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.filters .full{grid-column:1/-1}
+.filters>div{min-width:0}
+.filters label{font-size:14px;font-weight:700;display:block;margin-bottom:4px}
+.filters .input{min-height:48px;font-size:16px;padding:8px 10px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{min-height:44px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+.presets button.on{border-color:var(--navy);background:#e9eef6}
+.stats{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:12px 0}
+.count{font-weight:800}
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;max-height:70vh}
+table.hist{border-collapse:collapse;width:100%;font-size:15px;min-width:760px}
+.hist th{position:sticky;top:0;background:var(--navy);color:#fff;text-align:left;padding:10px;font-size:14px;z-index:1}
+.hist td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.hist tr:nth-child(even) td{background:#f8fafc}
+.hist img{height:44px;max-width:140px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;cursor:zoom-in;display:block}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 6px}
+.tag.ok{background:#e3f5ea;color:var(--green-2)}
+.tag.ko{background:var(--red-bg);color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:30px}
+.set-grid{display:grid;gap:14px}
+.help{font-size:13px;color:var(--muted);margin-top:4px}
+textarea.input{min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.45}
+.lang-tabs{display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap}
+.lang-tabs button{min-height:44px;border:2px solid var(--line);background:#fff;border-radius:8px;padding:4px 12px;font-weight:800}
+.lang-tabs button.on{border-color:var(--navy);background:var(--navy);color:#fff}
+.row-btns{display:flex;flex-wrap:wrap;gap:8px}
+.qr-prev{display:flex;flex-direction:column;align-items:center;gap:10px}
+.qr-box{background:#fff;padding:14px;border-radius:12px;border:1px solid var(--line)}
+.qr-box img,.qr-box canvas{width:240px!important;height:240px!important;display:block}
+.url-out{word-break:break-all;font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#f1f3f6;padding:8px 10px;border-radius:8px;width:100%}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:100;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+
+/* ==========================================================================
+   7. FENÊTRES MODALES (PIN, agrandissement signature)
+   ========================================================================== */
+.modal{position:fixed;inset:0;background:rgba(5,12,26,.7);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal-card{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:380px}
+.modal-card h2{justify-content:center}
+.pin-input{text-align:center;font-size:30px;letter-spacing:12px;font-weight:800}
+.modal-img{max-width:100%;max-height:70vh;background:#fff;border-radius:10px;display:block;margin:0 auto}
+
+/* ==========================================================================
+   8. AFFICHE A4 IMPRIMABLE (masquée à l'écran)
+   ========================================================================== */
+#poster{display:none}
+@page{size:A4 portrait;margin:0}
+@media print{
+  body{background:#fff}
+  body>*:not(#poster){display:none!important}
+  #poster{display:flex!important}
+  .toast{display:none!important}
+}
+#poster{width:210mm;height:296mm;flex-direction:column;font-family:Arial,Helvetica,sans-serif;color:#0d1321;background:#fff;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
+.p-head{background:#0b2e59;color:#fff;padding:7mm 12mm 6mm;display:flex;align-items:center;gap:7mm}
+.p-logo{background:#ffd400;color:#0b2e59;font-weight:900;font-size:22mm;line-height:1;border-radius:4mm;padding:2mm 4mm}
+.p-head h1{font-size:13mm;margin:0;line-height:1.05}
+.p-head p{font-size:6mm;margin:2mm 0 0;opacity:.9}
+.p-band{background:#ffd400;color:#0b2e59;text-align:center;font-weight:900;font-size:6.2mm;padding:2.5mm;letter-spacing:.5mm}
+.p-main{flex:1;display:flex;flex-direction:column;align-items:center;padding:5mm 12mm 0;min-height:0}
+.p-qr{border:2.5mm solid #0b2e59;border-radius:6mm;padding:5mm;background:#fff}
+.p-qr img,.p-qr canvas{width:92mm!important;height:92mm!important;display:block}
+.p-langs{margin:4mm 0 0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:1.5mm 8mm;font-size:4.4mm}
+.p-langs div{display:flex;gap:2.5mm;align-items:center}
+.p-langs b{display:inline-block;min-width:9mm;text-align:center;background:#0b2e59;color:#fff;border-radius:1.5mm;font-size:3.8mm;padding:.5mm 1mm}
+.p-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;width:100%;margin-top:4mm}
+.p-step{border:.6mm solid #c9d1dd;border-radius:4mm;padding:3mm;text-align:center;font-size:3.8mm;line-height:1.25}
+.p-step .n{font-size:11mm;line-height:1}
+.p-step strong{display:block;font-size:4.4mm;margin:1mm 0}
+.p-epi{display:flex;justify-content:center;gap:5mm;margin-top:4mm;font-size:4.6mm;font-weight:700}
+.p-epi span{display:flex;align-items:center;gap:2mm;background:#fff4c2;border-radius:3mm;padding:2mm 4mm}
+.p-foot{background:#c4161c;color:#fff;text-align:center;font-weight:900;font-size:7mm;padding:4mm}
+.p-url{font-size:3.2mm;color:#4a5565;text-align:center;margin:3mm 12mm;word-break:break-all}
+</style>
+</head>
+<body>
+
+<!-- =====================================================================
+     EN-TÊTE COMMUN
+     ===================================================================== -->
+<header class="top" id="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" id="brandLogo">STL</div>
+      <div class="brand-txt">
+        <b id="brandWarehouse">STL Perpignan</b>
+        <small data-i18n="appTitle">Accueil sécurité chauffeurs</small>
+      </div>
+    </div>
+  </div>
+  <nav class="langs" id="langBar" aria-label="Langue / Language"></nav>
+</header>
+
+<!-- =====================================================================
+     VUE CHAUFFEUR (ouverte par le QR Code)
+     ===================================================================== -->
+<main id="viewDriver" class="wrap">
+  <div class="banner" id="notConfigured" hidden data-i18n="notConfigured"></div>
+
+  <section class="card">
+    <h1 data-i18n="welcomeTitle">Accueil sécurité</h1>
+    <p class="lead" id="welcomeText"></p>
+    <span class="chip">⏱ <span data-i18n="timeHint"></span></span>
+  </section>
+
+  <div class="emerg" role="note"><span>🚨</span><div data-i18n="emergency"></div></div>
+
+  <!-- Points critiques (résumé visuel pour lecture < 30 s) -->
+  <section class="card">
+    <h2>⚠️ <span data-i18n="essentials"></span></h2>
+    <ul class="crit-grid" id="critList"></ul>
+  </section>
+
+  <!-- Protocole complet (déroulable) -->
+  <details class="proto" id="protoDetails">
+    <summary><span>📄 <span data-i18n="fullProtocol"></span></span></summary>
+    <div class="proto-body">
+      <div id="protoBody"></div>
+      <button type="button" class="orig-btn" id="origBtn" hidden></button>
+      <div class="orig" id="origBox" hidden>
+        <p class="orig-note">🇫🇷 <span data-i18n="originalNote"></span></p>
+        <div id="origBody" lang="fr"></div>
+      </div>
+      <p class="orig-note" id="versionNote"></p>
+    </div>
+  </details>
+
+  <!-- Formulaire -->
+  <form class="card" id="signForm" novalidate autocomplete="on">
+    <h2>✍️ <span data-i18n="identity"></span></h2>
+
+    <div class="field" id="f-nom">
+      <label for="nom"><span data-i18n="lastName"></span> <span class="req">*</span></label>
+      <input class="input" id="nom" name="family-name" autocomplete="family-name" maxlength="60" required autocapitalize="characters" enterkeyhint="next">
+      <div class="err" data-i18n="errRequired"></div>
+    </div>
+    <div class="field" id="f-prenom">
+      <label for="prenom"><span data-i18n="firstName"></span> <span class="req">*</span></label>
+      <input class="input" id="prenom" name="given-name" autocomplete="given-name" maxlength="60" required autocapitalize="words" enterkeyhint="next">
+      <div class="err" data-i18n="errRequired"></div>
+    </div>
+    <div class="field" id="f-entreprise">
+      <label for="entreprise"><span data-i18n="company"></span> <span class="req">*</span></label>
+      <input class="input" id="entreprise" name="organization" autocomplete="organization" maxlength="80" required enterkeyhint="done">
+      <div class="err" data-i18n="errRequired"></div>
+    </div>
+
+    <div class="field" id="f-accept">
+      <label class="check" id="checkLabel" for="accept">
+        <input type="checkbox" id="accept" required>
+        <span id="acceptText"></span>
+      </label>
+      <div class="err" data-i18n="errAccept"></div>
+    </div>
+
+    <div class="field" id="f-sig">
+      <div class="sig-head">
+        <label for="sigCanvas"><span data-i18n="signature"></span> <span class="req">*</span></label>
+        <button type="button" class="btn btn-light btn-sm" id="sigClear">🧽 <span data-i18n="clear"></span></button>
+      </div>
+      <div class="sig-box" id="sigBox">
+        <canvas id="sigCanvas" aria-label="Signature"></canvas>
+        <div class="sig-line"></div>
+        <div class="sig-hint">✍️ <span data-i18n="signHint"></span></div>
+      </div>
+      <div class="err" data-i18n="errSignature"></div>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block" id="submitBtn">
+      <span id="submitLabel"></span>
+    </button>
+    <p class="form-msg" id="formMsg" role="alert"></p>
+    <p class="privacy" id="privacyText"></p>
+  </form>
+
+  <footer class="foot">
+    <button type="button" id="adminLink">🔒 Espace exploitation</button>
+  </footer>
+</main>
+
+<!-- =====================================================================
+     ÉCRAN DE CONFIRMATION
+     ===================================================================== -->
+<section id="viewSuccess" class="success" hidden aria-live="polite">
+  <div class="wrap">
+    <div class="ok-badge" aria-hidden="true">✓</div>
+    <h1 data-i18n="successTitle"></h1>
+    <p class="sub" data-i18n="successSub"></p>
+    <p class="fr-ref" id="frRef">Protocole validé — Accès autorisé</p>
+    <div class="live"><span class="dot"></span><span data-i18n="liveClock"></span> : <span id="liveClock"></span></div>
+    <dl class="recap">
+      <div><dt data-i18n="lblWarehouse"></dt><dd id="sWarehouse"></dd></div>
+      <div><dt data-i18n="lblDriver"></dt><dd id="sDriver"></dd></div>
+      <div><dt data-i18n="lblCompany"></dt><dd id="sCompany"></dd></div>
+      <div><dt data-i18n="lblDate"></dt><dd id="sDate"></dd></div>
+      <div><dt data-i18n="lblTime"></dt><dd id="sTime"></dd></div>
+      <div><dt data-i18n="lblRef"></dt><dd id="sRef"></dd></div>
+    </dl>
+    <p class="show-msg">👮 <span data-i18n="successShow"></span></p>
+    <p class="mail-warn" id="mailWarn" hidden data-i18n="mailWarn"></p>
+    <button type="button" class="btn btn-light btn-block" id="newDriverBtn" style="margin-top:14px">➕ <span data-i18n="newDriver"></span></button>
+  </div>
+</section>
+
+<!-- =====================================================================
+     ÉCRAN D'ÉCHEC D'ENVOI (réseau)
+     ===================================================================== -->
+<section id="viewFail" class="fail" hidden>
+  <div class="wrap">
+    <div class="big">📶❌</div>
+    <h1 style="text-align:center" data-i18n="failTitle"></h1>
+    <p style="text-align:center;font-weight:600" data-i18n="errNetwork"></p>
+    <p style="text-align:center;font-size:14px;opacity:.85" id="failDetail"></p>
+    <button type="button" class="btn btn-yellow btn-block" id="retryBtn">🔁 <span data-i18n="retry"></span></button>
+    <button type="button" class="btn btn-light btn-block" id="backBtn" style="margin-top:10px">← <span data-i18n="back"></span></button>
+  </div>
+</section>
+
+<!-- =====================================================================
+     ESPACE ADMINISTRATEUR (accessible uniquement après validation du PIN)
+     ===================================================================== -->
+<main id="viewAdmin" class="wrap" hidden>
+  <div class="admin-top">
+    <h1 style="margin:0">🔒 Exploitation</h1>
+    <button type="button" class="btn btn-red btn-sm" id="logoutBtn">Quitter</button>
+  </div>
+  <div class="banner" id="defaultPinWarn" hidden>⚠️ Le code PIN par défaut (1234) est toujours actif : changez-le dans l'onglet « Paramètres ».</div>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="tabHistory">📋 Historique des signatures</button>
+    <button role="tab" aria-selected="false" data-tab="tabSettings">⚙️ Paramètres</button>
+    <button role="tab" aria-selected="false" data-tab="tabQr">🔳 Affiche QR</button>
+  </div>
+
+  <!-- ---------- Onglet Historique ---------- -->
+  <section id="tabHistory" role="tabpanel">
+    <div class="card">
+      <div class="filters">
+        <div class="full">
+          <label for="fSearch">🔎 Recherche globale (nom, prénom, entreprise, référence…)</label>
+          <input class="input" id="fSearch" type="search" placeholder="Tapez pour filtrer instantanément">
+        </div>
+        <div><label for="fPerson">👤 Personne (nom / prénom)</label><input class="input" id="fPerson" type="search"></div>
+        <div><label for="fCompany">🚚 Entreprise</label><input class="input" id="fCompany" type="search" list="companyList"><datalist id="companyList"></datalist></div>
+        <div><label for="fDateFrom">📅 Du</label><input class="input" id="fDateFrom" type="date"></div>
+        <div><label for="fDateTo">📅 Au</label><input class="input" id="fDateTo" type="date"></div>
+        <div><label for="fTimeFrom">🕗 De (heure)</label><input class="input" id="fTimeFrom" type="time"></div>
+        <div><label for="fTimeTo">🕔 À (heure)</label><input class="input" id="fTimeTo" type="time"></div>
+        <div class="full presets" id="datePresets">
+          <button type="button" data-preset="today">Aujourd'hui</button>
+          <button type="button" data-preset="yesterday">Hier</button>
+          <button type="button" data-preset="7">7 jours</button>
+          <button type="button" data-preset="30">30 jours</button>
+          <button type="button" data-preset="month">Ce mois</button>
+          <button type="button" data-preset="all">Toutes dates</button>
+        </div>
+        <div class="full presets" id="timePresets">
+          <button type="button" data-time="08:00-12:00">Matin 8h–12h</button>
+          <button type="button" data-time="12:00-14:00">Midi 12h–14h</button>
+          <button type="button" data-time="14:00-17:00">Après-midi 14h–17h</button>
+          <button type="button" data-time="17:00-23:59">Après 17h</button>
+          <button type="button" data-time="">Toute heure</button>
+        </div>
+        <div class="full"><button type="button" class="btn btn-light btn-sm" id="resetFilters">✖ Réinitialiser les filtres</button></div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <span class="count" id="histCount">—</span>
+      <div class="row-btns">
+        <button type="button" class="btn btn-light btn-sm" id="reloadBtn">🔄 Actualiser</button>
+        <button type="button" class="btn btn-light btn-sm" id="loadAllBtn">📚 Charger tout l'historique</button>
+        <button type="button" class="btn btn-yellow btn-sm" id="exportCsvBtn">⬇️ Export CSV / Excel</button>
+        <a class="btn btn-navy btn-sm" id="sheetLink" target="_blank" rel="noopener" hidden>📊 Ouvrir la base Google Sheet</a>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table class="hist">
+        <thead><tr><th>Date</th><th>Heure</th><th>Nom &amp; Prénom</th><th>Entreprise</th><th>Entrepôt</th><th>Signature</th><th>E-mail</th></tr></thead>
+        <tbody id="histBody"><tr><td colspan="7" class="empty">Chargement…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ---------- Onglet Paramètres ---------- -->
+  <section id="tabSettings" role="tabpanel" hidden>
+    <form class="card set-grid" id="settingsForm" novalidate>
+      <div>
+        <label class="field" for="sEmail" style="font-weight:750">📧 Adresse(s) e-mail de réception</label>
+        <input class="input" id="sEmail" type="text" inputmode="email" autocomplete="off">
+        <div class="help">Plusieurs adresses possibles, séparées par des virgules. Défaut : exploitation@stl-eu.com</div>
+      </div>
+      <div>
+        <label for="sWarehouseIn" style="font-weight:750">🏭 Nom de l'entrepôt</label>
+        <input class="input" id="sWarehouseIn" type="text">
+      </div>
+      <div>
+        <label for="sCompanyIn" style="font-weight:750">🏢 Nom de l'entreprise</label>
+        <input class="input" id="sCompanyIn" type="text">
+      </div>
+      <div>
+        <label style="font-weight:750">📄 Texte du protocole de sécurité</label>
+        <div class="lang-tabs" id="protoLangTabs"></div>
+        <textarea class="input" id="sProtocol" spellcheck="true"></textarea>
+        <div class="help">
+          Mise en forme : <code>## 🦺 Titre</code> = section · <code>!! 🚭 Texte</code> = point critique (affiché aussi dans le résumé) ·
+          <code>- Texte</code> = puce · autre ligne = paragraphe. Si vous modifiez le texte français (référence), mettez à jour les traductions.
+          Une nouvelle version horodatée du protocole est créée automatiquement à chaque modification.
+        </div>
+        <div class="row-btns" style="margin-top:8px">
+          <button type="button" class="btn btn-light btn-sm" id="protoResetLang">↺ Texte standard (cette langue)</button>
+          <button type="button" class="btn btn-light btn-sm" id="protoResetAll">↺ Texte standard (toutes langues)</button>
+        </div>
+      </div>
+      <div>
+        <label for="sApiUrl" style="font-weight:750">🔗 URL du script d'envoi / base de données (Google Apps Script)</label>
+        <input class="input" id="sApiUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+        <div class="help">Enregistrée sur cet appareil et intégrée au QR Code si elle n'est pas déjà inscrite dans le fichier index.html.</div>
+      </div>
+      <div>
+        <label for="sNewPin" style="font-weight:750">🔑 Nouveau code PIN administrateur (4 à 8 chiffres)</label>
+        <input class="input" id="sNewPin" type="password" inputmode="numeric" pattern="\d*" maxlength="8" autocomplete="new-password" placeholder="Laisser vide pour ne pas changer">
+        <input class="input" id="sNewPin2" type="password" inputmode="numeric" pattern="\d*" maxlength="8" autocomplete="new-password" placeholder="Confirmer le nouveau code" style="margin-top:8px">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="saveSettingsBtn">💾 Enregistrer les paramètres</button>
+      <p class="help" id="settingsInfo"></p>
+    </form>
+  </section>
+
+  <!-- ---------- Onglet Affiche QR ---------- -->
+  <section id="tabQr" role="tabpanel" hidden>
+    <div class="card qr-prev">
+      <h2 style="margin:0">🔳 QR Code d'accès chauffeurs</h2>
+      <label for="qrUrl" style="font-weight:750;align-self:stretch">Adresse ouverte par le QR Code</label>
+      <input class="input" id="qrUrl" type="url">
+      <div class="qr-box" id="qrPreview"></div>
+      <div class="url-out" id="qrUrlOut"></div>
+      <div class="row-btns" style="justify-content:center">
+        <button type="button" class="btn btn-primary" id="printPosterBtn">🖨️ Imprimer / Exporter l'affiche A4</button>
+        <button type="button" class="btn btn-light" id="downloadQrBtn">⬇️ QR Code (PNG)</button>
+        <button type="button" class="btn btn-light" id="copyUrlBtn">📋 Copier le lien</button>
+      </div>
+      <p class="help" style="text-align:center">Astuce : dans la fenêtre d'impression, choisissez « Enregistrer au format PDF » pour exporter l'affiche, format A4, marges « Aucune », graphiques d'arrière-plan activés.</p>
+    </div>
+  </section>
+</main>
+
+<!-- =====================================================================
+     MODALES
+     ===================================================================== -->
+<div class="modal" id="pinModal" hidden role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <form class="modal-card" id="pinForm" novalidate>
+    <h2 id="pinTitle">🔒 Espace exploitation</h2>
+    <div id="pinStep">
+      <label for="pinInput" style="font-weight:700">Code PIN administrateur</label>
+      <input class="input pin-input" id="pinInput" type="password" inputmode="numeric" pattern="\d*" maxlength="8" autocomplete="off">
+    </div>
+    <div id="apiStep" hidden>
+      <p style="margin-top:0">Première configuration : collez l'URL de l'application Web Google Apps Script (se termine par <code>/exec</code>).</p>
+      <input class="input" id="apiSetupInput" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+    </div>
+    <p class="form-msg" id="pinMsg"></p>
+    <div class="row-btns" style="margin-top:14px">
+      <button type="button" class="btn btn-light" id="pinCancel" style="flex:1">Annuler</button>
+      <button type="submit" class="btn btn-navy" id="pinOk" style="flex:1">Valider</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal" id="imgModal" hidden role="dialog" aria-modal="true">
+  <div class="modal-card" style="max-width:640px">
+    <img id="imgModalImg" class="modal-img" alt="Signature">
+    <p id="imgModalCap" style="text-align:center;font-weight:700"></p>
+    <div class="row-btns">
+      <a class="btn btn-light" id="imgModalDrive" target="_blank" rel="noopener" style="flex:1">📁 Original (Drive)</a>
+      <button type="button" class="btn btn-navy" id="imgModalClose" style="flex:1">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- =====================================================================
+     AFFICHE A4 (visible uniquement à l'impression)
+     ===================================================================== -->
+<div id="poster" aria-hidden="true">
+  <div class="p-head">
+    <div class="p-logo" id="pLogo">STL</div>
+    <div>
+      <h1 id="pWarehouse">STL Perpignan</h1>
+      <p>Accueil sécurité chauffeurs · Driver safety check-in</p>
+    </div>
+  </div>
+  <div class="p-band">📱 SCANNEZ AVANT D'ENTRER · SCAN BEFORE ENTERING</div>
+  <div class="p-main">
+    <div class="p-qr" id="pQr"></div>
+    <div class="p-langs">
+      <div><b>FR</b> Scannez, lisez le protocole et signez</div>
+      <div><b>EN</b> Scan, read the safety rules and sign</div>
+      <div><b>ES</b> Escanee, lea el protocolo y firme</div>
+      <div><b>PL</b> Zeskanuj, przeczytaj zasady i podpisz</div>
+      <div><b>RO</b> Scanați, citiți regulile și semnați</div>
+      <div><b>⏱</b> &lt; 1 min · sans application / no app</div>
+    </div>
+    <div class="p-steps">
+      <div class="p-step"><div class="n">📷</div><strong>1. Scan</strong>Appareil photo<br>Camera</div>
+      <div class="p-step"><div class="n">📖</div><strong>2. Lire / Read</strong>Protocole sécurité<br>Safety rules</div>
+      <div class="p-step"><div class="n">✍️</div><strong>3. Signer / Sign</strong>Avec le doigt<br>With your finger</div>
+      <div class="p-step"><div class="n">✅</div><strong>4. Montrer / Show</strong>Écran vert à l'accueil<br>Green screen at reception</div>
+    </div>
+    <div class="p-epi">
+      <span>🦺 Gilet fluo / Hi-vis</span><span>🥾 Chaussures sécurité / Safety shoes</span><span>🚭 Non fumeur</span>
+    </div>
+    <div class="p-url" id="pUrl"></div>
+  </div>
+  <div class="p-foot">🚨 URGENCE / EMERGENCY : 112 · Pompiers 18 · SAMU 15</div>
+</div>
+
+<!-- qrcode.js (gratuit, MIT) — utilisé seulement dans l'espace administrateur -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+
+<script>
+'use strict';
+/* =============================================================================
+   0. CONFIGURATION — À RENSEIGNER UNE FOIS APRÈS LE DÉPLOIEMENT DU SCRIPT
+   Collez ici l'URL de votre Application Web Google Apps Script (finit par /exec).
+   (Alternative sans modifier le code : la saisir dans l'espace administrateur,
+   elle sera alors intégrée automatiquement dans le QR Code.)
+   ============================================================================= */
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzB_7lMtJOoyph06AYrkyw4kNHn39SSile-hm6pYoE_rMqjlKcXHNZggGFCSiValEiU/exec';
+
+/** Valeurs par défaut (écrasées par les paramètres enregistrés côté serveur). */
+const DEFAULTS = {
+  company: 'STL',
+  warehouse: 'STL Perpignan',
+  email: 'exploitation@stl-eu.com',
+  protocolVersion: 'STD-2026-12'
+};
+const LANGS = [
+  { code: 'fr', flag: '🇫🇷', label: 'FR' },
+  { code: 'en', flag: '🇬🇧', label: 'EN' },
+  { code: 'es', flag: '🇪🇸', label: 'ES' },
+  { code: 'pl', flag: '🇵🇱', label: 'PL' },
+  { code: 'ro', flag: '🇷🇴', label: 'RO' }
+];
+const LS = { // clés de stockage local
+  cfg: 'stl_cfg_v1', lang: 'stl_lang', driver: 'stl_driver', pending: 'stl_pending', api: 'stl_api_url'
+};
+
+/* =============================================================================
+   1. TRADUCTIONS DE L'INTERFACE CHAUFFEUR
+   {wh} = nom de l'entrepôt, {co} = nom de l'entreprise
+   ============================================================================= */
+const I18N = {
+  fr: {
+    appTitle: 'Accueil sécurité chauffeurs',
+    welcomeTitle: 'Bienvenue — Accueil sécurité',
+    welcome: 'Vous arrivez sur le site {wh}. Avant tout chargement ou déchargement, lisez les consignes de sécurité puis signez ci-dessous.',
+    timeHint: 'Moins d\'une minute · aucune application à installer',
+    emergency: 'URGENCE : 112 · Pompiers 18 · SAMU 15',
+    essentials: 'Points essentiels de sécurité',
+    fullProtocol: 'Lire le protocole de sécurité complet',
+    showOriginal: '🇫🇷 Afficher le texte original français (référence)',
+    hideOriginal: 'Masquer le texte original français',
+    originalNote: 'Texte original de référence. En cas de divergence, la version française fait foi.',
+    version: 'Version du protocole',
+    identity: 'Vos informations et signature',
+    lastName: 'Nom', firstName: 'Prénom', company: 'Nom de l\'entreprise de transport',
+    accept: 'J\'ai lu et compris le protocole de sécurité de {wh} et je m\'engage à le respecter.',
+    signature: 'Votre signature', signHint: 'Signez ici avec le doigt', clear: 'Effacer',
+    submit: '✅ Valider et signer', sending: 'Envoi en cours…',
+    errRequired: 'Champ obligatoire.', errAccept: 'Cochez la case pour confirmer la lecture du protocole.',
+    errSignature: 'Merci de signer dans le cadre.', errForm: 'Veuillez compléter les éléments en rouge.',
+    errServer: 'Erreur du serveur : ',
+    failTitle: 'Envoi non effectué',
+    errNetwork: 'La connexion a échoué. Vos informations et votre signature sont conservées sur ce téléphone : réessayez dans un instant, ou présentez-vous à l\'accueil.',
+    retry: 'Réessayer l\'envoi', back: 'Retour au formulaire',
+    successTitle: 'Protocole validé', successSub: 'Accès autorisé',
+    successShow: 'Montrez cet écran à l\'accueil ou au poste de garde.',
+    mailWarn: 'Enregistrement effectué. (L\'e-mail de confirmation sera vérifié par l\'exploitation.)',
+    liveClock: 'Heure actuelle',
+    lblWarehouse: 'Entrepôt', lblDriver: 'Chauffeur', lblCompany: 'Entreprise', lblDate: 'Date',
+    lblTime: 'Heure de signature', lblRef: 'Référence',
+    newDriver: 'Nouveau chauffeur',
+    privacy: 'Vos données (nom, entreprise, signature) sont utilisées uniquement par {co} pour la traçabilité de l\'accueil sécurité du site.',
+    notConfigured: '⚙️ Application en cours de configuration. Présentez-vous à l\'accueil.'
+  },
+  en: {
+    appTitle: 'Driver safety check-in',
+    welcomeTitle: 'Welcome — Safety check-in',
+    welcome: 'You are arriving at {wh}. Before any loading or unloading, read the safety rules and sign below.',
+    timeHint: 'Less than one minute · no app to install',
+    emergency: 'EMERGENCY: 112 · Fire 18 · Ambulance 15',
+    essentials: 'Key safety rules',
+    fullProtocol: 'Read the full safety protocol',
+    showOriginal: '🇫🇷 Show the original French text (reference)',
+    hideOriginal: 'Hide the original French text',
+    originalNote: 'Original reference text. In case of discrepancy, the French version prevails.',
+    version: 'Protocol version',
+    identity: 'Your details and signature',
+    lastName: 'Last name', firstName: 'First name', company: 'Transport company name',
+    accept: 'I have read and understood the {wh} safety protocol and I agree to comply with it.',
+    signature: 'Your signature', signHint: 'Sign here with your finger', clear: 'Clear',
+    submit: '✅ Confirm and sign', sending: 'Sending…',
+    errRequired: 'Required field.', errAccept: 'Tick the box to confirm you have read the protocol.',
+    errSignature: 'Please sign in the box.', errForm: 'Please complete the items in red.',
+    errServer: 'Server error: ',
+    failTitle: 'Not sent',
+    errNetwork: 'Connection failed. Your details and signature are kept on this phone: try again in a moment, or go to reception.',
+    retry: 'Try again', back: 'Back to the form',
+    successTitle: 'Protocol confirmed', successSub: 'Access granted',
+    successShow: 'Show this screen at reception or at the gatehouse.',
+    mailWarn: 'Record saved. (The confirmation e-mail will be checked by the operations team.)',
+    liveClock: 'Current time',
+    lblWarehouse: 'Warehouse', lblDriver: 'Driver', lblCompany: 'Company', lblDate: 'Date',
+    lblTime: 'Signature time', lblRef: 'Reference',
+    newDriver: 'New driver',
+    privacy: 'Your data (name, company, signature) is used only by {co} to record the site safety check-in.',
+    notConfigured: '⚙️ The application is being set up. Please go to reception.'
+  },
+  es: {
+    appTitle: 'Acogida de seguridad para conductores',
+    welcomeTitle: 'Bienvenido — Acogida de seguridad',
+    welcome: 'Está llegando a {wh}. Antes de cualquier carga o descarga, lea las normas de seguridad y firme abajo.',
+    timeHint: 'Menos de un minuto · sin instalar ninguna aplicación',
+    emergency: 'EMERGENCIA: 112 · Bomberos 18 · SAMU 15',
+    essentials: 'Normas de seguridad esenciales',
+    fullProtocol: 'Leer el protocolo de seguridad completo',
+    showOriginal: '🇫🇷 Mostrar el texto original en francés (referencia)',
+    hideOriginal: 'Ocultar el texto original en francés',
+    originalNote: 'Texto original de referencia. En caso de discrepancia, prevalece la versión francesa.',
+    version: 'Versión del protocolo',
+    identity: 'Sus datos y firma',
+    lastName: 'Apellido', firstName: 'Nombre', company: 'Nombre de la empresa de transporte',
+    accept: 'He leído y comprendido el protocolo de seguridad de {wh} y me comprometo a respetarlo.',
+    signature: 'Su firma', signHint: 'Firme aquí con el dedo', clear: 'Borrar',
+    submit: '✅ Validar y firmar', sending: 'Enviando…',
+    errRequired: 'Campo obligatorio.', errAccept: 'Marque la casilla para confirmar la lectura del protocolo.',
+    errSignature: 'Por favor, firme en el recuadro.', errForm: 'Complete los elementos en rojo.',
+    errServer: 'Error del servidor: ',
+    failTitle: 'Envío no realizado',
+    errNetwork: 'La conexión ha fallado. Sus datos y su firma se conservan en este teléfono: inténtelo de nuevo en un momento o diríjase a la recepción.',
+    retry: 'Reintentar el envío', back: 'Volver al formulario',
+    successTitle: 'Protocolo validado', successSub: 'Acceso autorizado',
+    successShow: 'Muestre esta pantalla en la recepción o en la garita.',
+    mailWarn: 'Registro guardado. (El correo de confirmación será verificado por el equipo de explotación.)',
+    liveClock: 'Hora actual',
+    lblWarehouse: 'Almacén', lblDriver: 'Conductor', lblCompany: 'Empresa', lblDate: 'Fecha',
+    lblTime: 'Hora de la firma', lblRef: 'Referencia',
+    newDriver: 'Nuevo conductor',
+    privacy: 'Sus datos (nombre, empresa, firma) solo son utilizados por {co} para la trazabilidad de la acogida de seguridad del centro.',
+    notConfigured: '⚙️ Aplicación en configuración. Diríjase a la recepción.'
+  },
+  pl: {
+    appTitle: 'Instruktaż bezpieczeństwa kierowców',
+    welcomeTitle: 'Witamy — Zasady bezpieczeństwa',
+    welcome: 'Przyjeżdżasz do {wh}. Przed każdym załadunkiem lub rozładunkiem przeczytaj zasady bezpieczeństwa i podpisz poniżej.',
+    timeHint: 'Mniej niż minuta · bez instalowania aplikacji',
+    emergency: 'NAGŁY WYPADEK: 112 · Straż pożarna 18 · Pogotowie 15',
+    essentials: 'Najważniejsze zasady bezpieczeństwa',
+    fullProtocol: 'Przeczytaj pełny protokół bezpieczeństwa',
+    showOriginal: '🇫🇷 Pokaż oryginalny tekst francuski (wersja wiążąca)',
+    hideOriginal: 'Ukryj oryginalny tekst francuski',
+    originalNote: 'Oryginalny tekst referencyjny. W razie rozbieżności wiążąca jest wersja francuska.',
+    version: 'Wersja protokołu',
+    identity: 'Twoje dane i podpis',
+    lastName: 'Nazwisko', firstName: 'Imię', company: 'Nazwa firmy transportowej',
+    accept: 'Przeczytałem(-am) i zrozumiałem(-am) protokół bezpieczeństwa {wh} i zobowiązuję się go przestrzegać.',
+    signature: 'Twój podpis', signHint: 'Podpisz się tutaj palcem', clear: 'Wyczyść',
+    submit: '✅ Zatwierdź i podpisz', sending: 'Wysyłanie…',
+    errRequired: 'Pole obowiązkowe.', errAccept: 'Zaznacz pole, aby potwierdzić zapoznanie się z protokołem.',
+    errSignature: 'Proszę podpisać się w ramce.', errForm: 'Uzupełnij elementy zaznaczone na czerwono.',
+    errServer: 'Błąd serwera: ',
+    failTitle: 'Nie wysłano',
+    errNetwork: 'Połączenie nie powiodło się. Twoje dane i podpis są zapisane w telefonie: spróbuj ponownie za chwilę lub zgłoś się do recepcji.',
+    retry: 'Wyślij ponownie', back: 'Powrót do formularza',
+    successTitle: 'Protokół zatwierdzony', successSub: 'Wstęp dozwolony',
+    successShow: 'Pokaż ten ekran w recepcji lub na portierni.',
+    mailWarn: 'Zapis zakończony. (E-mail z potwierdzeniem zostanie sprawdzony przez dział operacyjny.)',
+    liveClock: 'Aktualna godzina',
+    lblWarehouse: 'Magazyn', lblDriver: 'Kierowca', lblCompany: 'Firma', lblDate: 'Data',
+    lblTime: 'Godzina podpisu', lblRef: 'Numer',
+    newDriver: 'Nowy kierowca',
+    privacy: 'Twoje dane (nazwisko, firma, podpis) są wykorzystywane wyłącznie przez {co} w celu rejestracji instruktażu bezpieczeństwa.',
+    notConfigured: '⚙️ Aplikacja jest w trakcie konfiguracji. Zgłoś się do recepcji.'
+  },
+  ro: {
+    appTitle: 'Instructaj de siguranță șoferi',
+    welcomeTitle: 'Bun venit — Reguli de siguranță',
+    welcome: 'Ajungeți la {wh}. Înainte de orice încărcare sau descărcare, citiți regulile de siguranță și semnați mai jos.',
+    timeHint: 'Mai puțin de un minut · fără aplicație de instalat',
+    emergency: 'URGENȚĂ: 112 · Pompieri 18 · Ambulanță 15',
+    essentials: 'Reguli esențiale de siguranță',
+    fullProtocol: 'Citiți protocolul de siguranță complet',
+    showOriginal: '🇫🇷 Afișați textul original în franceză (referință)',
+    hideOriginal: 'Ascundeți textul original în franceză',
+    originalNote: 'Text original de referință. În caz de neconcordanță, versiunea franceză prevalează.',
+    version: 'Versiunea protocolului',
+    identity: 'Datele dumneavoastră și semnătura',
+    lastName: 'Nume', firstName: 'Prenume', company: 'Numele firmei de transport',
+    accept: 'Am citit și am înțeles protocolul de siguranță {wh} și mă angajez să îl respect.',
+    signature: 'Semnătura dumneavoastră', signHint: 'Semnați aici cu degetul', clear: 'Ștergeți',
+    submit: '✅ Validați și semnați', sending: 'Se trimite…',
+    errRequired: 'Câmp obligatoriu.', errAccept: 'Bifați căsuța pentru a confirma citirea protocolului.',
+    errSignature: 'Vă rugăm să semnați în chenar.', errForm: 'Completați elementele marcate cu roșu.',
+    errServer: 'Eroare de server: ',
+    failTitle: 'Trimitere eșuată',
+    errNetwork: 'Conexiunea a eșuat. Datele și semnătura sunt păstrate pe acest telefon: încercați din nou peste câteva momente sau prezentați-vă la recepție.',
+    retry: 'Reîncercați trimiterea', back: 'Înapoi la formular',
+    successTitle: 'Protocol validat', successSub: 'Acces autorizat',
+    successShow: 'Arătați acest ecran la recepție sau la poarta de acces.',
+    mailWarn: 'Înregistrare efectuată. (E-mailul de confirmare va fi verificat de echipa de exploatare.)',
+    liveClock: 'Ora actuală',
+    lblWarehouse: 'Depozit', lblDriver: 'Șofer', lblCompany: 'Firmă', lblDate: 'Data',
+    lblTime: 'Ora semnării', lblRef: 'Referință',
+    newDriver: 'Șofer nou',
+    privacy: 'Datele dumneavoastră (nume, firmă, semnătură) sunt folosite exclusiv de {co} pentru trasabilitatea instructajului de siguranță.',
+    notConfigured: '⚙️ Aplicația este în curs de configurare. Prezentați-vă la recepție.'
+  }
+};
+
+/* =============================================================================
+   2. PROTOCOLE DE SÉCURITÉ STANDARD — STL PERPIGNAN
+   Le texte FRANÇAIS est la reprise fidèle du document « PROTOCOLE.docx »
+   (texte de référence). Les autres langues en sont des traductions.
+   Syntaxe : "## icône Titre" = section, "!! icône Texte" = point critique,
+             "- Texte" = puce, autre ligne = paragraphe.
+   ============================================================================= */
+const DEFAULT_PROTOCOL = {
+fr: `## 📋 Protocole de sécurité — Opérations de chargement / déchargement
+Dispositions générales :
+- En accord avec les prescriptions des articles R 4515-4 à R 4515-11 du Code du Travail, les parties signataires s'engagent à tenir à ce jour le présent protocole de sécurité en fonction des modifications qui pourraient intervenir pendant la durée de la prestation.
+- Le transporteur s'engage à transmettre toutes les informations nécessaires au bon déroulement de l'opération à tout nouveau chauffeur amené à pénétrer sur le site.
+- Les signataires s'engagent à respecter les prescriptions du présent protocole ainsi que celles figurant dans les documents joints. Toute information modifiant ce protocole sera annexée ou donnera lieu à la rédaction d'un nouveau protocole.
+
+## 🏢 Entreprise d'accueil (EA)
+STL transport — 189, Rue Latecoère - BP 30 103 — ZI TORREMILLA — 66000 PERPIGNAN
+Tél. 04 49 04 04 07 — Mail : contact@stl-eu.com
+Responsable du lieu où s'effectue l'opération de chargement ou de déchargement : François Vetil
+
+## 🕗 Horaires d'ouverture de l'établissement aux transporteurs
+Du lundi au vendredi de 08h00-12h / 14h-17h00
+
+## 🚚 Observations particulières
+!! 🔔 Sonner au portail pour se présenter.
+- Utilisation des places de parking prévues.
+!! 🅿️ Ne pas stationner à l'intérieur de l'enceinte.
+- Se garer en marche arrière prêt à partir.
+!! 🚷 Aucune personne extérieure à STL TRANSPORT ne peut circuler librement dans le bâtiment.
+!! 🧾 Les chauffeurs doivent se présenter à l'accueil du dépôt avant le chargement / déchargement.
+!! ✋ Aucun lot ne doit être chargé sans l'accord du chef de quai.
+- Les chauffeurs doivent vérifier que le lot chargé corresponde bien aux quantités mentionnées sur la lettre de voiture et indiquer leur nom et le numéro d'immatriculation du camion.
+
+## 🦺 Protection des travailleurs
+!! 🥾 Chaussures de sécurité.
+!! 🦺 Port du gilet fluo.
+
+## ⛔ Interdictions
+!! 🚭 Interdiction de fumer à l'intérieur des bâtiments.
+!! 🚜 Interdiction d'évoluer dans la zone d'action des matériels de manutention.
+!! ⚠️ Interdiction de sauter en bas du quai.
+- Interdiction de jeter tout déchet au sol dans l'entrepôt ainsi que la cour extérieure.
+
+## ✅ Consignes
+!! 🛑 Les ouvertures et fermetures des portes de remorques ou camions doivent s'effectuer véhicule à l'arrêt, moteur coupé, frein à main serré, cale sous les roues tractrices.
+!! 🚨 En cas d'incendie ou accident faire le : 18 ou 112, 15 SAMU.
+- Respecter les voies de circulation et les marquages au sol.
+
+## 🏗️ Matériel mis à disposition et documents affichés
+- Matériel mis à disposition de l'entreprise : quai niveleur, transpalette électrique, transpalette manuel.
+!! 🚫 L'entreprise d'accueil interdit toute utilisation de son matériel de manutention par le personnel de l'entreprise de transport, sauf les mentions/équipements ci-dessus.
+- L'entreprise d'accueil et l'entreprise de transport s'engagent à mettre à disposition du matériel conforme à la réglementation, en bon état, contrôlé et suivi.
+- Documents affichés : plans (accès, circulation, évacuation) ; consignes d'urgence en cas d'incendie, d'accident ; N° Pompiers, SAMU, Police, N° de téléphone à contacter.
+
+## 🧼 Hygiène
+- Le lavage des mains est fortement conseillé après l'opération de chargement ou de déchargement.
+- L'intérieur de la semi-remorque doit être propre et sans odeurs.`,
+
+en: `## 📋 Safety protocol — Loading / unloading operations
+General provisions:
+- In accordance with Articles R 4515-4 to R 4515-11 of the French Labour Code, the signatory parties undertake to keep this safety protocol up to date according to any changes that may occur during the service.
+- The carrier undertakes to pass on all the information needed for the operation to run smoothly to every new driver entering the site.
+- The signatories undertake to comply with the requirements of this protocol and of the attached documents. Any information modifying this protocol will be appended or will lead to a new protocol being drawn up.
+
+## 🏢 Host company
+STL transport — 189, Rue Latecoère - BP 30 103 — ZI TORREMILLA — 66000 PERPIGNAN (France)
+Tel. +33 4 49 04 04 07 — E-mail: contact@stl-eu.com
+Person in charge of the loading / unloading area: François Vetil
+
+## 🕗 Opening hours for carriers
+Monday to Friday, 08:00–12:00 / 14:00–17:00
+
+## 🚚 Specific instructions
+!! 🔔 Ring at the gate to announce yourself.
+- Use the designated parking spaces.
+!! 🅿️ Do not park inside the premises.
+- Park in reverse, ready to leave.
+!! 🚷 No person from outside STL TRANSPORT may move freely inside the building.
+!! 🧾 Drivers must report to the depot reception before loading / unloading.
+!! ✋ No goods may be loaded without the dock manager's approval.
+- Drivers must check that the loaded goods match the quantities on the consignment note (CMR) and write their name and the truck registration number.
+
+## 🦺 Worker protection
+!! 🥾 Safety shoes.
+!! 🦺 High-visibility vest.
+
+## ⛔ Prohibited
+!! 🚭 No smoking inside the buildings.
+!! 🚜 Do not enter the operating area of handling equipment.
+!! ⚠️ Do not jump down from the loading dock.
+- Do not throw any waste on the ground in the warehouse or in the outside yard.
+
+## ✅ Instructions
+!! 🛑 Trailer or truck doors must be opened and closed with the vehicle stopped, engine off, handbrake on and a chock under the drive wheels.
+!! 🚨 In case of fire or accident, call 18 or 112 — Ambulance (SAMU): 15.
+- Follow the traffic lanes and floor markings.
+
+## 🏗️ Equipment provided and posted documents
+- Equipment made available to the carrier: dock leveller, electric pallet truck, manual pallet truck.
+!! 🚫 The host company forbids carrier staff from using any of its handling equipment, except the items listed above.
+- The host company and the carrier undertake to provide equipment that complies with regulations, is in good condition, inspected and maintained.
+- Posted documents: site plans (access, traffic, evacuation); emergency instructions in case of fire or accident; fire brigade, ambulance and police numbers, and contact numbers.
+
+## 🧼 Hygiene
+- Washing your hands after loading or unloading is strongly recommended.
+- The inside of the semi-trailer must be clean and odour-free.`,
+
+es: `## 📋 Protocolo de seguridad — Operaciones de carga / descarga
+Disposiciones generales:
+- De acuerdo con los artículos R 4515-4 a R 4515-11 del Código de Trabajo francés, las partes firmantes se comprometen a mantener actualizado el presente protocolo de seguridad en función de las modificaciones que puedan producirse durante la prestación.
+- El transportista se compromete a transmitir toda la información necesaria para el buen desarrollo de la operación a cualquier nuevo conductor que deba entrar en el centro.
+- Los firmantes se comprometen a respetar las prescripciones del presente protocolo y las de los documentos adjuntos. Toda información que modifique este protocolo se anexará o dará lugar a la redacción de un nuevo protocolo.
+
+## 🏢 Empresa de acogida
+STL transport — 189, Rue Latecoère - BP 30 103 — ZI TORREMILLA — 66000 PERPIGNAN (Francia)
+Tel. +33 4 49 04 04 07 — Correo: contact@stl-eu.com
+Responsable de la zona de carga / descarga: François Vetil
+
+## 🕗 Horario de apertura para transportistas
+De lunes a viernes, de 08:00 a 12:00 / de 14:00 a 17:00
+
+## 🚚 Observaciones particulares
+!! 🔔 Llamar al timbre del portón para presentarse.
+- Utilizar las plazas de aparcamiento previstas.
+!! 🅿️ No estacionar dentro del recinto.
+- Aparcar marcha atrás, listo para salir.
+!! 🚷 Ninguna persona ajena a STL TRANSPORT puede circular libremente por el edificio.
+!! 🧾 Los conductores deben presentarse en la recepción del depósito antes de la carga / descarga.
+!! ✋ No se debe cargar ningún lote sin la autorización del jefe de muelle.
+- Los conductores deben comprobar que la mercancía cargada corresponde a las cantidades indicadas en la carta de porte (CMR) e indicar su nombre y la matrícula del camión.
+
+## 🦺 Protección de los trabajadores
+!! 🥾 Calzado de seguridad.
+!! 🦺 Uso del chaleco reflectante.
+
+## ⛔ Prohibiciones
+!! 🚭 Prohibido fumar dentro de los edificios.
+!! 🚜 Prohibido circular en la zona de trabajo de los equipos de manutención.
+!! ⚠️ Prohibido saltar desde el muelle.
+- Prohibido tirar residuos al suelo en el almacén y en el patio exterior.
+
+## ✅ Instrucciones
+!! 🛑 Las puertas de remolques o camiones deben abrirse y cerrarse con el vehículo parado, motor apagado, freno de mano echado y calzo bajo las ruedas motrices.
+!! 🚨 En caso de incendio o accidente, llamar al 18 o al 112 — SAMU (urgencias médicas): 15.
+- Respetar las vías de circulación y las marcas en el suelo.
+
+## 🏗️ Material disponible y documentos expuestos
+- Material puesto a disposición del transportista: muelle nivelador, transpaleta eléctrica, transpaleta manual.
+!! 🚫 La empresa de acogida prohíbe al personal del transportista utilizar su material de manutención, salvo los equipos indicados arriba.
+- La empresa de acogida y el transportista se comprometen a poner a disposición material conforme a la normativa, en buen estado, revisado y mantenido.
+- Documentos expuestos: planos (acceso, circulación, evacuación); instrucciones de emergencia en caso de incendio o accidente; números de bomberos, SAMU, policía y teléfonos de contacto.
+
+## 🧼 Higiene
+- Se recomienda encarecidamente lavarse las manos después de la carga o descarga.
+- El interior del semirremolque debe estar limpio y sin olores.`,
+
+pl: `## 📋 Protokół bezpieczeństwa — Operacje załadunku / rozładunku
+Postanowienia ogólne:
+- Zgodnie z art. R 4515-4 do R 4515-11 francuskiego Kodeksu pracy strony podpisujące zobowiązują się do aktualizowania niniejszego protokołu bezpieczeństwa w zależności od zmian, które mogą wystąpić w trakcie świadczenia usługi.
+- Przewoźnik zobowiązuje się przekazać wszystkie informacje niezbędne do prawidłowego przebiegu operacji każdemu nowemu kierowcy wjeżdżającemu na teren zakładu.
+- Sygnatariusze zobowiązują się przestrzegać wymagań niniejszego protokołu oraz załączonych dokumentów. Każda informacja zmieniająca ten protokół zostanie dołączona jako aneks lub spowoduje sporządzenie nowego protokołu.
+
+## 🏢 Firma przyjmująca
+STL transport — 189, Rue Latecoère - BP 30 103 — ZI TORREMILLA — 66000 PERPIGNAN (Francja)
+Tel. +33 4 49 04 04 07 — E-mail: contact@stl-eu.com
+Osoba odpowiedzialna za strefę załadunku / rozładunku: François Vetil
+
+## 🕗 Godziny otwarcia dla przewoźników
+Od poniedziałku do piątku: 08:00–12:00 / 14:00–17:00
+
+## 🚚 Uwagi szczególne
+!! 🔔 Zadzwoń przy bramie, aby się zgłosić.
+- Korzystaj z wyznaczonych miejsc parkingowych.
+!! 🅿️ Nie parkuj na terenie wewnątrz ogrodzenia.
+- Parkuj tyłem, gotowy do odjazdu.
+!! 🚷 Żadna osoba spoza STL TRANSPORT nie może swobodnie poruszać się po budynku.
+!! 🧾 Kierowcy muszą zgłosić się do recepcji magazynu przed załadunkiem / rozładunkiem.
+!! ✋ Żaden ładunek nie może być załadowany bez zgody kierownika rampy.
+- Kierowcy muszą sprawdzić, czy załadowany towar odpowiada ilościom podanym w liście przewozowym (CMR), oraz wpisać swoje nazwisko i numer rejestracyjny pojazdu.
+
+## 🦺 Ochrona pracowników
+!! 🥾 Obuwie ochronne.
+!! 🦺 Kamizelka odblaskowa.
+
+## ⛔ Zakazy
+!! 🚭 Zakaz palenia wewnątrz budynków.
+!! 🚜 Zakaz przebywania w strefie pracy urządzeń do transportu (wózki widłowe, paleciaki).
+!! ⚠️ Zakaz zeskakiwania z rampy.
+- Zakaz wyrzucania jakichkolwiek odpadów na podłogę w magazynie oraz na placu zewnętrznym.
+
+## ✅ Zalecenia
+!! 🛑 Drzwi naczepy lub ciężarówki otwierać i zamykać tylko przy zatrzymanym pojeździe, wyłączonym silniku, zaciągniętym hamulcu ręcznym i z klinem pod kołami napędowymi.
+!! 🚨 W razie pożaru lub wypadku dzwoń pod 18 lub 112 — pogotowie (SAMU): 15.
+- Przestrzegaj dróg komunikacyjnych i oznakowania poziomego.
+
+## 🏗️ Udostępniony sprzęt i wywieszone dokumenty
+- Sprzęt udostępniony przewoźnikowi: rampa wyrównawcza, elektryczny wózek paletowy, ręczny wózek paletowy.
+!! 🚫 Firma przyjmująca zabrania personelowi przewoźnika korzystania z jej sprzętu do transportu, z wyjątkiem urządzeń wymienionych powyżej.
+- Firma przyjmująca i przewoźnik zobowiązują się udostępniać sprzęt zgodny z przepisami, w dobrym stanie, kontrolowany i serwisowany.
+- Wywieszone dokumenty: plany (dojazd, ruch, ewakuacja); instrukcje postępowania w razie pożaru lub wypadku; numery straży pożarnej, pogotowia, policji i telefony kontaktowe.
+
+## 🧼 Higiena
+- Zdecydowanie zaleca się umycie rąk po załadunku lub rozładunku.
+- Wnętrze naczepy musi być czyste i bez zapachów.`,
+
+ro: `## 📋 Protocol de siguranță — Operațiuni de încărcare / descărcare
+Dispoziții generale:
+- În conformitate cu articolele R 4515-4 – R 4515-11 din Codul Muncii francez, părțile semnatare se angajează să mențină la zi prezentul protocol de siguranță în funcție de modificările care pot interveni pe durata prestației.
+- Transportatorul se angajează să transmită toate informațiile necesare bunei desfășurări a operațiunii oricărui șofer nou care intră pe amplasament.
+- Semnatarii se angajează să respecte prevederile prezentului protocol, precum și pe cele din documentele anexate. Orice informație care modifică acest protocol va fi anexată sau va duce la redactarea unui nou protocol.
+
+## 🏢 Firma gazdă
+STL transport — 189, Rue Latecoère - BP 30 103 — ZI TORREMILLA — 66000 PERPIGNAN (Franța)
+Tel. +33 4 49 04 04 07 — E-mail: contact@stl-eu.com
+Responsabil al zonei de încărcare / descărcare: François Vetil
+
+## 🕗 Program pentru transportatori
+De luni până vineri: 08:00–12:00 / 14:00–17:00
+
+## 🚚 Observații speciale
+!! 🔔 Sunați la poartă pentru a vă prezenta.
+- Folosiți locurile de parcare prevăzute.
+!! 🅿️ Nu staționați în interiorul incintei.
+- Parcați cu spatele, pregătit de plecare.
+!! 🚷 Nicio persoană din afara STL TRANSPORT nu poate circula liber în clădire.
+!! 🧾 Șoferii trebuie să se prezinte la recepția depozitului înainte de încărcare / descărcare.
+!! ✋ Niciun lot nu poate fi încărcat fără acordul șefului de rampă.
+- Șoferii trebuie să verifice că marfa încărcată corespunde cantităților din scrisoarea de trăsură (CMR) și să își treacă numele și numărul de înmatriculare al camionului.
+
+## 🦺 Protecția lucrătorilor
+!! 🥾 Încălțăminte de protecție.
+!! 🦺 Purtarea vestei reflectorizante.
+
+## ⛔ Interdicții
+!! 🚭 Fumatul interzis în interiorul clădirilor.
+!! 🚜 Interzis accesul în zona de lucru a echipamentelor de manipulare.
+!! ⚠️ Interzis să săriți de pe rampă.
+- Interzisă aruncarea oricăror deșeuri pe jos în depozit și în curtea exterioară.
+
+## ✅ Instrucțiuni
+!! 🛑 Ușile remorcilor sau camioanelor se deschid și se închid doar cu vehiculul oprit, motorul oprit, frâna de mână trasă și cală sub roțile motoare.
+!! 🚨 În caz de incendiu sau accident sunați la 18 sau 112 — Ambulanță (SAMU): 15.
+- Respectați căile de circulație și marcajele de pe sol.
+
+## 🏗️ Echipamente puse la dispoziție și documente afișate
+- Echipamente puse la dispoziția transportatorului: rampă niveloare, transpalet electric, transpalet manual.
+!! 🚫 Firma gazdă interzice personalului transportatorului folosirea echipamentelor sale de manipulare, cu excepția celor enumerate mai sus.
+- Firma gazdă și transportatorul se angajează să pună la dispoziție echipamente conforme cu reglementările, în stare bună, verificate și întreținute.
+- Documente afișate: planuri (acces, circulație, evacuare); instrucțiuni de urgență în caz de incendiu sau accident; numerele pompierilor, ambulanței, poliției și telefoane de contact.
+
+## 🧼 Igienă
+- Spălarea mâinilor după încărcare sau descărcare este puternic recomandată.
+- Interiorul semiremorcii trebuie să fie curat și fără mirosuri.`
+};
+
+/* =============================================================================
+   3. ÉTAT DE L'APPLICATION ET OUTILS
+   ============================================================================= */
+const $ = (id) => document.getElementById(id);
+const state = {
+  lang: 'fr',
+  cfg: { company: DEFAULTS.company, warehouse: DEFAULTS.warehouse, protocol: {}, protocolVersion: DEFAULTS.protocolVersion },
+  apiUrl: '',
+  adminPin: null,
+  history: [],
+  showOriginal: false,
+  lastPayload: null,
+  clockTimer: null
+};
+
+/** Lecture / écriture sûres du stockage local (peut être indisponible en navigation privée). */
+const store = {
+  get(k, def) { try { const v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); } catch (e) { return def; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignoré */ } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignoré */ } }
+};
+const session = {
+  get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* ignoré */ } },
+  del(k) { try { sessionStorage.removeItem(k); } catch (e) { /* ignoré */ } }
+};
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function t(key) {
+  const dict = I18N[state.lang] || I18N.fr;
+  const s = dict[key] != null ? dict[key] : (I18N.fr[key] || key);
+  return s.replace(/\{wh\}/g, state.cfg.warehouse).replace(/\{co\}/g, state.cfg.company);
+}
+function toast(msg, ms) {
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg; el.setAttribute('role', 'status');
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), ms || 3200);
+}
+function uuid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+}
+function pad2(n) { return String(n).padStart(2, '0'); }
+function localDateIso(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+
+/* =============================================================================
+   4. COMMUNICATION AVEC LE BACKEND GOOGLE APPS SCRIPT
+   POST en "text/plain" : pas de requête CORS préliminaire (non gérée par Apps Script).
+   ============================================================================= */
+function resolveApiUrl() {
+  const p = new URLSearchParams(location.search).get('api');
+  if (p && /^https:\/\/script\.google(usercontent)?\.com\//.test(p)) { store.set(LS.api, p); return p; }
+  return DEFAULT_API_URL || store.get(LS.api, '') || '';
+}
+
+async function api(payload, opts) {
+  if (!state.apiUrl) throw new Error('API non configurée');
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), (opts && opts.timeout) || 30000);
+  try {
+    const res = await fetch(state.apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      redirect: 'follow',
+      signal: ctrl.signal
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Charge la configuration publique (nom d'entrepôt, protocole) ; cache local pour un affichage instantané. */
+async function loadConfig() {
+  const cached = store.get(LS.cfg, null);
+  if (cached) applyConfig(cached);
+  if (!state.apiUrl) return;
+  try {
+    const res = await fetch(state.apiUrl + (state.apiUrl.includes('?') ? '&' : '?') + 'action=config', { redirect: 'follow' });
+    const data = await res.json();
+    if (data && data.ok) { store.set(LS.cfg, data); applyConfig(data); }
+  } catch (e) { /* hors ligne : on garde le cache ou les valeurs par défaut */ }
+}
+function applyConfig(c) {
+  state.cfg.company = c.company || DEFAULTS.company;
+  state.cfg.warehouse = c.warehouse || DEFAULTS.warehouse;
+  state.cfg.protocol = c.protocol || {};
+  state.cfg.protocolVersion = c.protocolVersion || DEFAULTS.protocolVersion;
+  renderDriver();
+}
+function protocolText(lang) {
+  const custom = state.cfg.protocol && state.cfg.protocol[lang];
+  return (custom && custom.trim()) ? custom : DEFAULT_PROTOCOL[lang];
+}
+
+/* =============================================================================
+   5. RENDU DE LA VUE CHAUFFEUR (langue, protocole, points critiques)
+   ============================================================================= */
+function renderLangBar() {
+  const bar = $('langBar');
+  bar.innerHTML = '';
+  LANGS.forEach((l) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(l.code === state.lang));
+    b.setAttribute('lang', l.code);
+    b.innerHTML = '<span aria-hidden="true">' + l.flag + '</span>' + l.label;
+    b.addEventListener('click', () => setLang(l.code));
+    bar.appendChild(b);
+  });
+}
+function setLang(code) {
+  state.lang = I18N[code] ? code : 'fr';
+  store.set(LS.lang, state.lang);
+  document.documentElement.lang = state.lang;
+  renderLangBar();
+  renderDriver();
+}
+
+/** Transforme le texte balisé du protocole en HTML (et extrait les points critiques). */
+function parseProtocol(text) {
+  const sections = []; const criticals = [];
+  let cur = null;
+  const ensure = () => { if (!cur) { cur = { title: '', icon: '', items: [] }; sections.push(cur); } };
+  String(text || '').split(/\r?\n/).forEach((raw) => {
+    const line = raw.trim();
+    if (!line) return;
+    if (line.startsWith('## ')) {
+      const rest = line.slice(3).trim();
+      const m = rest.match(/^(\S+)\s+(.*)$/);
+      const isIcon = m && !/[\p{L}\p{N}]/u.test(m[1]);
+      cur = { icon: isIcon ? m[1] : '', title: isIcon ? m[2] : rest, items: [] };
+      sections.push(cur);
+    } else if (line.startsWith('!!')) {
+      ensure();
+      const rest = line.replace(/^!!\s*/, '');
+      const m = rest.match(/^(\S+)\s+(.*)$/);
+      const isIcon = m && !/[\p{L}\p{N}]/u.test(m[1]);
+      const item = { type: 'crit', icon: isIcon ? m[1] : '⚠️', text: isIcon ? m[2] : rest };
+      cur.items.push(item); criticals.push(item);
+    } else if (/^[-•*]\s+/.test(line)) {
+      ensure(); cur.items.push({ type: 'li', text: line.replace(/^[-•*]\s+/, '') });
+    } else {
+      ensure(); cur.items.push({ type: 'p', text: line });
+    }
+  });
+  return { sections, criticals };
+}
+function protocolHtml(parsed) {
+  return parsed.sections.map((s) => {
+    let html = '<div class="psec">';
+    if (s.title) html += '<h3>' + (s.icon ? '<span aria-hidden="true">' + esc(s.icon) + '</span>' : '') + esc(s.title) + '</h3>';
+    let inList = false;
+    s.items.forEach((it) => {
+      if (it.type === 'p') {
+        if (inList) { html += '</ul>'; inList = false; }
+        html += '<p>' + esc(it.text) + '</p>';
+      } else {
+        if (!inList) { html += '<ul>'; inList = true; }
+        html += it.type === 'crit'
+          ? '<li class="pcrit"><span aria-hidden="true">' + esc(it.icon) + '</span><span>' + esc(it.text) + '</span></li>'
+          : '<li>' + esc(it.text) + '</li>';
+      }
+    });
+    if (inList) html += '</ul>';
+    return html + '</div>';
+  }).join('');
+}
+
+function renderDriver() {
+  // Textes statiques traduits
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.getAttribute('data-i18n')); });
+  $('brandWarehouse').textContent = state.cfg.warehouse;
+  $('brandLogo').textContent = (state.cfg.company || 'STL').slice(0, 5).toUpperCase();
+  $('welcomeText').textContent = t('welcome');
+  $('acceptText').textContent = t('accept');
+  $('privacyText').textContent = t('privacy');
+  document.title = t('appTitle') + ' — ' + state.cfg.warehouse;
+
+  // Protocole dans la langue choisie
+  const parsed = parseProtocol(protocolText(state.lang));
+  $('critList').innerHTML = parsed.criticals.map((c) =>
+    '<li class="crit"><span class="ico" aria-hidden="true">' + esc(c.icon) + '</span><span>' + esc(c.text) + '</span></li>'
+  ).join('');
+  $('protoBody').innerHTML = protocolHtml(parsed);
+  $('protoBody').setAttribute('lang', state.lang);
+
+  // Texte original français (référence) pour les langues étrangères
+  const isFr = state.lang === 'fr';
+  $('origBtn').hidden = isFr;
+  $('origBox').hidden = isFr || !state.showOriginal;
+  $('origBtn').textContent = state.showOriginal ? t('hideOriginal') : t('showOriginal');
+  if (!isFr && state.showOriginal) $('origBody').innerHTML = protocolHtml(parseProtocol(protocolText('fr')));
+  $('versionNote').textContent = t('version') + ' : ' + state.cfg.protocolVersion;
+
+  $('notConfigured').hidden = !!state.apiUrl;
+  if (!$('submitBtn').classList.contains('busy')) $('submitLabel').textContent = t('submit');
+}
+
+/* =============================================================================
+   6. PAVÉ DE SIGNATURE TACTILE (<canvas>, doigt / stylet / souris)
+   - Pointer Events + touch-action:none : la page ne défile pas pendant le tracé.
+   - Les traits sont mémorisés : ils sont redessinés si l'écran pivote.
+   ============================================================================= */
+class SignaturePad {
+  constructor(canvas, box) {
+    this.c = canvas; this.box = box; this.ctx = canvas.getContext('2d');
+    this.strokes = []; this.current = null; this.color = '#0b1f44';
+    this.resize = this.resize.bind(this);
+    if (window.ResizeObserver) new ResizeObserver(this.resize).observe(canvas);
+    else window.addEventListener('resize', this.resize);
+    this.resize();
+
+    const opt = { passive: false };
+    canvas.addEventListener('pointerdown', (e) => this.down(e), opt);
+    canvas.addEventListener('pointermove', (e) => this.move(e), opt);
+    canvas.addEventListener('pointerup', (e) => this.up(e), opt);
+    canvas.addEventListener('pointercancel', (e) => this.up(e), opt);
+    canvas.addEventListener('lostpointercapture', (e) => this.up(e), opt);
+    // Sécurité supplémentaire pour les anciens iOS : bloque le défilement au toucher
+    ['touchstart', 'touchmove'].forEach((ev) => canvas.addEventListener(ev, (e) => e.preventDefault(), opt));
+  }
+  resize() {
+    const r = this.c.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    this.c.width = Math.round(r.width * dpr);
+    this.c.height = Math.round(r.height * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.redraw();
+  }
+  pos(e) {
+    const r = this.c.getBoundingClientRect();
+    const p = (e.pressure && e.pointerType === 'pen') ? e.pressure : 0.5;
+    return { x: e.clientX - r.left, y: e.clientY - r.top, p };
+  }
+  down(e) {
+    if (e.button !== undefined && e.button > 0) return;
+    e.preventDefault();
+    try { this.c.setPointerCapture(e.pointerId); } catch (err) { /* ignoré */ }
+    this.current = [this.pos(e)];
+    this.strokes.push(this.current);
+    this.drawDot(this.current[0]);
+    this.box.classList.add('has-ink');
+    document.body.style.overscrollBehavior = 'none';
+  }
+  move(e) {
+    if (!this.current) return;
+    e.preventDefault();
+    const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    (events.length ? events : [e]).forEach((ev) => {
+      const p = this.pos(ev);
+      const last = this.current[this.current.length - 1];
+      if (Math.hypot(p.x - last.x, p.y - last.y) < 0.8) return;
+      this.current.push(p);
+      this.drawSegment(this.ctx, this.current, this.current.length - 1, 1);
+    });
+  }
+  up() {
+    if (!this.current) return;
+    this.current = null;
+    document.body.style.overscrollBehavior = '';
+    this.onChange && this.onChange();
+  }
+  width(p, scale) { return (1.6 + p.p * 2.2) * scale; }
+  drawDot(p, ctx, scale, ox, oy) {
+    ctx = ctx || this.ctx; scale = scale || 1; ox = ox || 0; oy = oy || 0;
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.arc((p.x - ox) * scale, (p.y - oy) * scale, this.width(p, scale) / 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  /** Trace le segment se terminant au point i (courbe lissée par le milieu des points). */
+  drawSegment(ctx, pts, i, scale, ox, oy) {
+    ox = ox || 0; oy = oy || 0;
+    const X = (p) => (p.x - ox) * scale, Y = (p) => (p.y - oy) * scale;
+    ctx.strokeStyle = this.color; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.lineWidth = this.width(pts[i], scale);
+    ctx.beginPath();
+    if (i < 2) {
+      ctx.moveTo(X(pts[i - 1]), Y(pts[i - 1])); ctx.lineTo(X(pts[i]), Y(pts[i]));
+    } else {
+      const p0 = pts[i - 2], p1 = pts[i - 1], p2 = pts[i];
+      ctx.moveTo((X(p0) + X(p1)) / 2, (Y(p0) + Y(p1)) / 2);
+      ctx.quadraticCurveTo(X(p1), Y(p1), (X(p1) + X(p2)) / 2, (Y(p1) + Y(p2)) / 2);
+    }
+    ctx.stroke();
+  }
+  renderTo(ctx, scale, ox, oy) {
+    this.strokes.forEach((s) => {
+      if (s.length === 1) this.drawDot(s[0], ctx, scale, ox, oy);
+      for (let i = 1; i < s.length; i++) this.drawSegment(ctx, s, i, scale, ox, oy);
+    });
+  }
+  redraw() {
+    const r = this.c.getBoundingClientRect();
+    this.ctx.clearRect(0, 0, r.width, r.height);
+    this.renderTo(this.ctx, 1, 0, 0);
+  }
+  clear() {
+    this.strokes = []; this.current = null;
+    this.redraw();
+    this.box.classList.remove('has-ink');
+    this.onChange && this.onChange();
+  }
+  /** Signature jugée vide si le tracé total fait moins de 40 px (un simple point ne suffit pas). */
+  isEmpty() {
+    let len = 0;
+    this.strokes.forEach((s) => { for (let i = 1; i < s.length; i++) len += Math.hypot(s[i].x - s[i - 1].x, s[i].y - s[i - 1].y); });
+    return len < 40;
+  }
+  bounds() {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    this.strokes.forEach((s) => s.forEach((p) => {
+      minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y);
+    }));
+    return { minX, minY, maxX, maxY };
+  }
+  /** Exporte la signature recadrée sur fond blanc en PNG, largeur max. maxW px. */
+  toPng(maxW, maxH) {
+    const b = this.bounds(); const padPx = 12;
+    const w = (b.maxX - b.minX) + padPx * 2, h = (b.maxY - b.minY) + padPx * 2;
+    const scale = Math.min(maxW / w, maxH / h, 3);
+    const out = document.createElement('canvas');
+    out.width = Math.max(1, Math.round(w * scale)); out.height = Math.max(1, Math.round(h * scale));
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, out.width, out.height);
+    this.renderTo(ctx, scale, b.minX - padPx, b.minY - padPx);
+    return out.toDataURL('image/png');
+  }
+}
+
+/* =============================================================================
+   7. FORMULAIRE CHAUFFEUR : VALIDATION, ENVOI, FILE D'ATTENTE HORS LIGNE
+   ============================================================================= */
+let pad;
+
+function setInvalid(fieldId, bad) { $(fieldId).classList.toggle('invalid', !!bad); }
+
+function validateForm() {
+  const nom = $('nom').value.trim(), prenom = $('prenom').value.trim(), ent = $('entreprise').value.trim();
+  const acc = $('accept').checked, sigOk = !pad.isEmpty();
+  setInvalid('f-nom', !nom); setInvalid('f-prenom', !prenom); setInvalid('f-entreprise', !ent);
+  setInvalid('f-accept', !acc); $('checkLabel').classList.toggle('invalid', !acc);
+  setInvalid('f-sig', !sigOk);
+  const ok = nom && prenom && ent && acc && sigOk;
+  if (!ok) {
+    const first = !nom ? 'nom' : !prenom ? 'prenom' : !ent ? 'entreprise' : !acc ? 'f-accept' : 'f-sig';
+    const el = $(first); el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (el.tagName === 'INPUT') setTimeout(() => el.focus({ preventScroll: true }), 300);
+  }
+  return !!ok;
+}
+
+function setBusy(busy) {
+  const btn = $('submitBtn');
+  btn.disabled = busy; btn.classList.toggle('busy', busy);
+  $('submitLabel').innerHTML = busy ? '<span class="spinner" aria-hidden="true"></span> ' + esc(t('sending')) : esc(t('submit'));
+}
+
+async function onSubmit(e) {
+  e.preventDefault();
+  $('formMsg').classList.remove('show');
+  if (!validateForm()) { $('formMsg').textContent = t('errForm'); $('formMsg').classList.add('show'); return; }
+  if (!state.apiUrl) { $('formMsg').textContent = t('notConfigured'); $('formMsg').classList.add('show'); return; }
+
+  const payload = {
+    action: 'sign',
+    clientId: uuid(), // identifiant unique : empêche les doublons en cas de renvoi
+    nom: $('nom').value.trim(),
+    prenom: $('prenom').value.trim(),
+    entreprise: $('entreprise').value.trim(),
+    accepted: true,
+    lang: state.lang,
+    protocolVersion: state.cfg.protocolVersion,
+    signature: pad.toPng(900, 320),  // image d'archive (Drive + e-mail)
+    thumb: pad.toPng(260, 90),       // miniature stockée dans le Google Sheet
+    clientTime: new Date().toISOString(),
+    ua: navigator.userAgent.slice(0, 200)
+  };
+  // Mémorise l'identité pour pré-remplir la prochaine visite (sur le téléphone du chauffeur uniquement)
+  store.set(LS.driver, { nom: payload.nom, prenom: payload.prenom, entreprise: payload.entreprise });
+  await send(payload);
+}
+
+async function send(payload) {
+  state.lastPayload = payload;
+  store.set(LS.pending, payload); // conservé tant que le serveur n'a pas confirmé
+  setBusy(true);
+  try {
+    const res = await api(payload, { timeout: 45000 });
+    if (!res || !res.ok) throw Object.assign(new Error((res && res.error) || 'Erreur inconnue'), { server: true });
+    store.del(LS.pending);
+    showSuccess(res, payload);
+  } catch (err) {
+    if (err.server) {
+      store.del(LS.pending);
+      $('formMsg').textContent = t('errServer') + err.message;
+      $('formMsg').classList.add('show');
+      showView('driver');
+    } else {
+      $('failDetail').textContent = err.name === 'AbortError' ? 'Timeout' : String(err.message || err);
+      showView('fail');
+    }
+  } finally {
+    setBusy(false);
+  }
+}
+
+function showView(name) {
+  $('viewDriver').hidden = name !== 'driver';
+  $('viewSuccess').hidden = name !== 'success';
+  $('viewFail').hidden = name !== 'fail';
+  $('viewAdmin').hidden = name !== 'admin';
+  $('topbar').hidden = name === 'success' || name === 'fail';
+  $('langBar').hidden = name === 'admin';
+  if (name !== 'success' && state.clockTimer) { clearInterval(state.clockTimer); state.clockTimer = null; }
+  window.scrollTo(0, 0);
+}
+
+/** Écran vert de confirmation (avec horloge en direct : prouve que ce n'est pas une capture d'écran). */
+function showSuccess(res, payload) {
+  const ts = res.timestamp ? new Date(res.timestamp) : new Date();
+  const locale = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', pl: 'pl-PL', ro: 'ro-RO' }[state.lang] || 'fr-FR';
+  $('sWarehouse').textContent = res.warehouse || state.cfg.warehouse;
+  $('sDriver').textContent = (res.nom || payload.nom.toUpperCase()) + ' ' + (res.prenom || payload.prenom);
+  $('sCompany').textContent = res.entreprise || payload.entreprise;
+  $('sDate').textContent = res.date || ts.toLocaleDateString(locale, { timeZone: 'Europe/Paris' });
+  $('sTime').textContent = res.time || ts.toLocaleTimeString(locale, { timeZone: 'Europe/Paris' });
+  $('sRef').textContent = res.id || '—';
+  $('mailWarn').hidden = res.emailSent !== false;
+  $('frRef').hidden = state.lang === 'fr';
+  const tick = () => { $('liveClock').textContent = new Date().toLocaleTimeString(locale); };
+  tick();
+  if (state.clockTimer) clearInterval(state.clockTimer);
+  state.clockTimer = setInterval(tick, 1000);
+  showView('success');
+  if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
+}
+
+function resetForm() {
+  $('signForm').reset();
+  pad.clear();
+  ['f-nom', 'f-prenom', 'f-entreprise', 'f-accept', 'f-sig'].forEach((id) => setInvalid(id, false));
+  $('checkLabel').classList.remove('invalid');
+  $('formMsg').classList.remove('show');
+}
+
+function prefillDriver() {
+  const d = store.get(LS.driver, null);
+  if (!d) return;
+  $('nom').value = d.nom || ''; $('prenom').value = d.prenom || ''; $('entreprise').value = d.entreprise || '';
+}
+
+/* =============================================================================
+   8. ESPACE ADMINISTRATEUR : CONNEXION PAR PIN
+   ============================================================================= */
+function openPinModal() {
+  $('pinMsg').classList.remove('show');
+  const needApi = !state.apiUrl;
+  $('pinStep').hidden = needApi; $('apiStep').hidden = !needApi;
+  $('pinInput').value = '';
+  $('pinModal').hidden = false;
+  setTimeout(() => (needApi ? $('apiSetupInput') : $('pinInput')).focus(), 50);
+}
+function closePinModal() { $('pinModal').hidden = true; if (location.hash === '#admin') history.replaceState(null, '', location.pathname + location.search); }
+
+async function onPinSubmit(e) {
+  e.preventDefault();
+  const msg = $('pinMsg');
+  const fail = (txt) => { msg.textContent = txt; msg.classList.add('show'); };
+  msg.classList.remove('show');
+
+  // Première configuration : enregistrement de l'URL du script sur cet appareil
+  if (!state.apiUrl) {
+    const url = $('apiSetupInput').value.trim();
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url)) return fail('URL invalide (doit se terminer par /exec).');
+    state.apiUrl = url; store.set(LS.api, url);
+    try { await loadConfig(); } catch (err) { /* ignoré */ }
+    renderDriver();
+    $('pinStep').hidden = false; $('apiStep').hidden = true;
+    toast('URL enregistrée. Saisissez maintenant le code PIN (défaut : 1234).');
+    $('pinInput').focus();
+    return;
+  }
+
+  const pin = $('pinInput').value.trim();
+  if (!/^\d{4,8}$/.test(pin)) return fail('Le code PIN contient 4 à 8 chiffres.');
+  $('pinOk').disabled = true;
+  try {
+    const res = await api({ action: 'login', pin });
+    if (!res.ok) return fail(res.error || 'Code PIN incorrect');
+    state.adminPin = pin;
+    session.set('stl_admin_pin', pin);
+    closePinModal();
+    enterAdmin(res);
+  } catch (err) {
+    fail('Serveur injoignable : ' + (err.message || err));
+  } finally {
+    $('pinOk').disabled = false;
+  }
+}
+
+function enterAdmin(loginRes) {
+  showView('admin');
+  $('defaultPinWarn').hidden = !(loginRes && loginRes.isDefaultPin);
+  if (loginRes && loginRes.sheetUrl) { $('sheetLink').href = loginRes.sheetUrl; $('sheetLink').hidden = false; }
+  selectTab('tabHistory');
+  loadHistory(false);
+}
+
+function logout() {
+  state.adminPin = null; state.history = [];
+  session.del('stl_admin_pin');
+  $('histBody').innerHTML = '';
+  showView('driver');
+}
+
+function selectTab(id) {
+  document.querySelectorAll('.tabs [role=tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+  ['tabHistory', 'tabSettings', 'tabQr'].forEach((p) => { $(p).hidden = p !== id; });
+  if (id === 'tabSettings') loadSettings();
+  if (id === 'tabQr') renderQr();
+}
+
+/** Appel admin : gère l'expiration / la modification du PIN. */
+async function adminApi(payload) {
+  const res = await api(Object.assign({ pin: state.adminPin }, payload), { timeout: 60000 });
+  if (res && res.auth === false) { toast(res.error || 'Session expirée'); logout(); throw new Error('auth'); }
+  return res;
+}
+
+/* =============================================================================
+   9. HISTORIQUE DES SIGNATURES : CHARGEMENT, FILTRES, EXPORT CSV
+   ============================================================================= */
+async function loadHistory(all) {
+  $('histBody').innerHTML = '<tr><td colspan="7" class="empty">Chargement…</td></tr>';
+  try {
+    const res = await adminApi({ action: 'history', limit: all ? 0 : 500 });
+    if (!res.ok) throw new Error(res.error);
+    state.history = res.rows || [];
+    state.historyTotal = res.total || state.history.length;
+    state.loadedAll = !!all || state.history.length >= state.historyTotal;
+    // Liste des entreprises pour l'autocomplétion du filtre
+    const companies = Array.from(new Set(state.history.map((r) => r.entreprise))).sort((a, b) => a.localeCompare(b, 'fr'));
+    $('companyList').innerHTML = companies.map((c) => '<option value="' + esc(c) + '">').join('');
+    $('loadAllBtn').hidden = state.history.length >= state.historyTotal;
+    applyFilters();
+  } catch (err) {
+    if (err.message !== 'auth') $('histBody').innerHTML = '<tr><td colspan="7" class="empty">Erreur de chargement : ' + esc(err.message) + '</td></tr>';
+  }
+}
+
+function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+
+function filteredRows() {
+  const q = norm($('fSearch').value), person = norm($('fPerson').value), comp = norm($('fCompany').value);
+  const dFrom = $('fDateFrom').value, dTo = $('fDateTo').value;
+  const tFrom = $('fTimeFrom').value, tTo = $('fTimeTo').value;
+  return state.history.filter((r) => {
+    if (q && !norm([r.nom, r.prenom, r.entreprise, r.entrepot, r.id, r.date, r.heure].join(' ')).includes(q)) return false;
+    if (person) {
+      const full = norm(r.nom + ' ' + r.prenom), rev = norm(r.prenom + ' ' + r.nom);
+      if (!full.includes(person) && !rev.includes(person)) return false;
+    }
+    if (comp && !norm(r.entreprise).includes(comp)) return false;
+    if (dFrom && r.dateIso < dFrom) return false;
+    if (dTo && r.dateIso > dTo) return false;
+    const hm = (r.heure || '').slice(0, 5);
+    if (tFrom && hm < tFrom) return false;
+    if (tTo && hm > tTo) return false;
+    return true;
+  });
+}
+
+function applyFilters() {
+  const rows = filteredRows();
+  state.filtered = rows;
+  $('histCount').textContent = rows.length + ' signature(s) affichée(s) sur ' + state.history.length +
+    (state.historyTotal > state.history.length ? ' chargée(s) — ' + state.historyTotal + ' au total' : '');
+  if (!rows.length) {
+    $('histBody').innerHTML = '<tr><td colspan="7" class="empty">Aucune signature ne correspond aux filtres.</td></tr>';
+    return;
+  }
+  // Rendu par lot (rapide même avec plusieurs milliers de lignes)
+  $('histBody').innerHTML = rows.map((r, i) =>
+    '<tr>' +
+      '<td>' + esc(r.date) + '</td>' +
+      '<td>' + esc(r.heure) + '</td>' +
+      '<td><strong>' + esc(r.nom) + '</strong> ' + esc(r.prenom) + '</td>' +
+      '<td>' + esc(r.entreprise) + '</td>' +
+      '<td>' + esc(r.entrepot) + '</td>' +
+      '<td>' + (r.thumb ? '<img src="' + esc(r.thumb) + '" alt="Signature de ' + esc(r.nom) + '" data-i="' + i + '" loading="lazy">' : (r.fileUrl ? '<a href="' + esc(r.fileUrl) + '" target="_blank" rel="noopener">Voir</a>' : '—')) + '</td>' +
+      '<td>' + (r.emailStatus === 'Envoyé' ? '<span class="tag ok">✔ Envoyé</span>' : '<span class="tag ko" title="' + esc(r.emailStatus) + '">✖ ' + esc(r.emailStatus || '?').slice(0, 20) + '</span>') + '</td>' +
+    '</tr>'
+  ).join('');
+}
+
+function setDatePreset(p) {
+  const now = new Date(); let from = '', to = '';
+  const today = localDateIso(now);
+  if (p === 'today') { from = to = today; }
+  else if (p === 'yesterday') { const y = new Date(now); y.setDate(y.getDate() - 1); from = to = localDateIso(y); }
+  else if (p === '7' || p === '30') { const d = new Date(now); d.setDate(d.getDate() - (Number(p) - 1)); from = localDateIso(d); to = today; }
+  else if (p === 'month') { from = today.slice(0, 8) + '01'; to = today; }
+  $('fDateFrom').value = from; $('fDateTo').value = to;
+  document.querySelectorAll('#datePresets button').forEach((b) => b.classList.toggle('on', b.dataset.preset === p));
+  applyFilters();
+}
+function setTimePreset(v) {
+  const [a, b] = v ? v.split('-') : ['', ''];
+  $('fTimeFrom').value = a; $('fTimeTo').value = b;
+  document.querySelectorAll('#timePresets button').forEach((x) => x.classList.toggle('on', x.dataset.time === v && !!v));
+  applyFilters();
+}
+function resetFilters() {
+  ['fSearch', 'fPerson', 'fCompany', 'fDateFrom', 'fDateTo', 'fTimeFrom', 'fTimeTo'].forEach((id) => { $(id).value = ''; });
+  document.querySelectorAll('.presets button').forEach((b) => b.classList.remove('on'));
+  applyFilters();
+}
+
+/** Export CSV (séparateur « ; » + BOM UTF-8 : s'ouvre directement et correctement dans Excel FR). */
+function exportCsv() {
+  const rows = state.filtered || [];
+  if (!rows.length) { toast('Aucune ligne à exporter.'); return; }
+  const head = ['Référence', 'Date', 'Heure', 'Nom', 'Prénom', 'Entreprise de transport', 'Entrepôt', 'Langue', 'Version protocole', 'Statut e-mail', 'Fichier signature (Drive)'];
+  const cell = (v) => {
+    let s = String(v == null ? '' : v);
+    if (/^[=+\-@]/.test(s)) s = "'" + s; // neutralise les formules
+    return '"' + s.replace(/"/g, '""') + '"';
+  };
+  const lines = [head.map(cell).join(';')].concat(rows.map((r) =>
+    [r.id, r.date, r.heure, r.nom, r.prenom, r.entreprise, r.entrepot, r.langue, r.version, r.emailStatus, r.fileUrl].map(cell).join(';')
+  ));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'historique-signatures-' + norm(state.cfg.warehouse).replace(/[^a-z0-9]+/g, '-') + '-' + localDateIso(new Date()) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast(rows.length + ' ligne(s) exportée(s).');
+}
+
+function openSignature(i) {
+  const r = (state.filtered || [])[i]; if (!r) return;
+  $('imgModalImg').src = r.thumb;
+  $('imgModalCap').textContent = r.nom + ' ' + r.prenom + ' — ' + r.entreprise + ' — ' + r.date + ' ' + r.heure;
+  $('imgModalDrive').hidden = !r.fileUrl; $('imgModalDrive').href = r.fileUrl || '#';
+  $('imgModal').hidden = false;
+}
+
+/* =============================================================================
+   10. PARAMÈTRES (enregistrés côté serveur, protégés par PIN)
+   ============================================================================= */
+const settingsDraft = { protocol: {}, lang: 'fr' };
+
+async function loadSettings() {
+  $('settingsInfo').textContent = 'Chargement des paramètres…';
+  $('sApiUrl').value = state.apiUrl;
+  try {
+    const res = await adminApi({ action: 'getSettings' });
+    if (!res.ok) throw new Error(res.error);
+    $('sEmail').value = res.email || DEFAULTS.email;
+    $('sWarehouseIn').value = res.warehouse || DEFAULTS.warehouse;
+    $('sCompanyIn').value = res.company || DEFAULTS.company;
+    LANGS.forEach((l) => {
+      const v = res.protocol && res.protocol[l.code];
+      settingsDraft.protocol[l.code] = (v && v.trim()) ? v : DEFAULT_PROTOCOL[l.code];
+    });
+    renderProtoLangTabs();
+    $('settingsInfo').textContent = 'Version actuelle du protocole : ' + (res.protocolVersion || '—');
+  } catch (err) {
+    if (err.message !== 'auth') $('settingsInfo').textContent = 'Erreur : ' + err.message;
+  }
+}
+function renderProtoLangTabs() {
+  $('protoLangTabs').innerHTML = '';
+  LANGS.forEach((l) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = l.code === settingsDraft.lang ? 'on' : '';
+    b.textContent = l.flag + ' ' + l.label + (l.code === 'fr' ? ' (référence)' : '');
+    b.addEventListener('click', () => {
+      settingsDraft.protocol[settingsDraft.lang] = $('sProtocol').value;
+      settingsDraft.lang = l.code; renderProtoLangTabs();
+    });
+    $('protoLangTabs').appendChild(b);
+  });
+  $('sProtocol').value = settingsDraft.protocol[settingsDraft.lang] || '';
+  $('sProtocol').setAttribute('lang', settingsDraft.lang);
+}
+
+async function saveSettings(e) {
+  e.preventDefault();
+  settingsDraft.protocol[settingsDraft.lang] = $('sProtocol').value;
+  const p1 = $('sNewPin').value.trim(), p2 = $('sNewPin2').value.trim();
+  if (p1 || p2) {
+    if (!/^\d{4,8}$/.test(p1)) { toast('Le nouveau PIN doit contenir 4 à 8 chiffres.'); return; }
+    if (p1 !== p2) { toast('Les deux codes PIN ne correspondent pas.'); return; }
+  }
+  // URL du script : stockée localement (elle doit être connue AVANT de joindre le serveur)
+  const url = $('sApiUrl').value.trim();
+  if (url && url !== state.apiUrl) {
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url)) { toast('URL du script invalide.'); return; }
+    state.apiUrl = url; store.set(LS.api, url);
+  }
+  // Un texte identique au standard est enregistré « vide » (= suit le standard intégré)
+  const protocol = {};
+  LANGS.forEach((l) => {
+    const v = (settingsDraft.protocol[l.code] || '').replace(/\r\n/g, '\n');
+    protocol[l.code] = v.trim() === DEFAULT_PROTOCOL[l.code].trim() ? '' : v;
+  });
+  $('saveSettingsBtn').disabled = true;
+  try {
+    const res = await adminApi({
+      action: 'saveSettings',
+      settings: { email: $('sEmail').value.trim(), warehouse: $('sWarehouseIn').value.trim(), company: $('sCompanyIn').value.trim(), protocol },
+      newPin: p1 || ''
+    });
+    if (!res.ok) throw new Error(res.error);
+    if (p1) { state.adminPin = p1; session.set('stl_admin_pin', p1); $('defaultPinWarn').hidden = p1 === '1234' ? false : true; }
+    $('sNewPin').value = ''; $('sNewPin2').value = '';
+    store.set(LS.cfg, res); applyConfig(res);
+    $('settingsInfo').textContent = 'Version actuelle du protocole : ' + (res.protocolVersion || '—');
+    toast('✅ Paramètres enregistrés' + (p1 ? ' — nouveau code PIN actif' : ''));
+  } catch (err) {
+    if (err.message !== 'auth') toast('Erreur : ' + err.message, 5000);
+  } finally {
+    $('saveSettingsBtn').disabled = false;
+  }
+}
+
+/* =============================================================================
+   11. GÉNÉRATEUR DE QR CODE ET AFFICHE A4
+   ============================================================================= */
+function defaultQrUrl() {
+  const base = location.origin + location.pathname;
+  // L'URL du script n'est ajoutée au lien que si elle n'est pas déjà inscrite dans index.html
+  if (state.apiUrl && state.apiUrl !== DEFAULT_API_URL) return base + '?api=' + encodeURIComponent(state.apiUrl);
+  return base;
+}
+function makeQr(el, text, size) {
+  el.innerHTML = '';
+  if (typeof QRCode === 'undefined') {
+    el.innerHTML = '<p class="help">⚠️ Bibliothèque QR Code non chargée (vérifiez la connexion Internet), puis rechargez la page.</p>';
+    return false;
+  }
+  new QRCode(el, { text, width: size, height: size, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  return true;
+}
+function renderQr() {
+  if (!$('qrUrl').value) $('qrUrl').value = defaultQrUrl();
+  const url = $('qrUrl').value.trim();
+  $('qrUrlOut').textContent = url;
+  makeQr($('qrPreview'), url, 480);
+  // Affiche A4
+  $('pWarehouse').textContent = state.cfg.warehouse;
+  $('pLogo').textContent = (state.cfg.company || 'STL').slice(0, 5).toUpperCase();
+  $('pUrl').textContent = url;
+  makeQr($('pQr'), url, 1000);
+}
+function printPoster() {
+  renderQr();
+  // Laisse le temps à l'image du QR Code d'être générée avant d'ouvrir l'impression
+  setTimeout(() => window.print(), 400);
+}
+function downloadQr() {
+  const c = $('qrPreview').querySelector('canvas'); const img = $('qrPreview').querySelector('img');
+  const src = c ? c.toDataURL('image/png') : (img && img.src);
+  if (!src) return;
+  const a = document.createElement('a');
+  a.href = src; a.download = 'qrcode-' + norm(state.cfg.warehouse).replace(/[^a-z0-9]+/g, '-') + '.png';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+async function copyUrl() {
+  const url = $('qrUrl').value.trim();
+  try { await navigator.clipboard.writeText(url); toast('Lien copié'); }
+  catch (e) { prompt('Copiez le lien :', url); }
+}
+
+/* =============================================================================
+   12. INITIALISATION
+   ============================================================================= */
+function initLang() {
+  const saved = store.get(LS.lang, null);
+  if (saved && I18N[saved]) return saved;
+  const nav = (navigator.languages || [navigator.language || 'fr']).map((l) => String(l).slice(0, 2).toLowerCase());
+  return nav.find((l) => I18N[l]) || 'fr';
+}
+
+function bindEvents() {
+  // Chauffeur
+  $('signForm').addEventListener('submit', onSubmit);
+  $('sigClear').addEventListener('click', () => pad.clear());
+  pad.onChange = () => { if (!pad.isEmpty()) setInvalid('f-sig', false); };
+  ['nom', 'prenom', 'entreprise'].forEach((id) => $(id).addEventListener('input', () => { if ($(id).value.trim()) setInvalid('f-' + id, false); }));
+  $('accept').addEventListener('change', () => { if ($('accept').checked) { setInvalid('f-accept', false); $('checkLabel').classList.remove('invalid'); } });
+  $('origBtn').addEventListener('click', () => { state.showOriginal = !state.showOriginal; renderDriver(); });
+  $('newDriverBtn').addEventListener('click', () => { resetForm(); store.del(LS.driver); showView('driver'); });
+  $('retryBtn').addEventListener('click', () => { const p = state.lastPayload || store.get(LS.pending, null); if (p) send(p); else showView('driver'); });
+  $('backBtn').addEventListener('click', () => showView('driver'));
+
+  // Accès administrateur (lien discret + raccourci #admin)
+  $('adminLink').addEventListener('click', openPinModal);
+  $('pinForm').addEventListener('submit', onPinSubmit);
+  $('pinCancel').addEventListener('click', closePinModal);
+  window.addEventListener('hashchange', () => { if (location.hash === '#admin' && !state.adminPin) openPinModal(); });
+
+  // Admin
+  $('logoutBtn').addEventListener('click', logout);
+  document.querySelectorAll('.tabs [role=tab]').forEach((b) => b.addEventListener('click', () => selectTab(b.dataset.tab)));
+  ['fSearch', 'fPerson', 'fCompany', 'fDateFrom', 'fDateTo', 'fTimeFrom', 'fTimeTo'].forEach((id) => $(id).addEventListener('input', applyFilters));
+  document.querySelectorAll('#datePresets button').forEach((b) => b.addEventListener('click', () => setDatePreset(b.dataset.preset)));
+  document.querySelectorAll('#timePresets button').forEach((b) => b.addEventListener('click', () => setTimePreset(b.dataset.time)));
+  $('resetFilters').addEventListener('click', resetFilters);
+  $('reloadBtn').addEventListener('click', () => loadHistory(!!state.loadedAll));
+  $('loadAllBtn').addEventListener('click', () => loadHistory(true));
+  $('exportCsvBtn').addEventListener('click', exportCsv);
+  $('histBody').addEventListener('click', (e) => { const img = e.target.closest('img[data-i]'); if (img) openSignature(Number(img.dataset.i)); });
+  $('imgModalClose').addEventListener('click', () => { $('imgModal').hidden = true; });
+  $('imgModal').addEventListener('click', (e) => { if (e.target.id === 'imgModal') $('imgModal').hidden = true; });
+  $('settingsForm').addEventListener('submit', saveSettings);
+  $('protoResetLang').addEventListener('click', () => { settingsDraft.protocol[settingsDraft.lang] = DEFAULT_PROTOCOL[settingsDraft.lang]; $('sProtocol').value = DEFAULT_PROTOCOL[settingsDraft.lang]; });
+  $('protoResetAll').addEventListener('click', () => { LANGS.forEach((l) => { settingsDraft.protocol[l.code] = DEFAULT_PROTOCOL[l.code]; }); $('sProtocol').value = DEFAULT_PROTOCOL[settingsDraft.lang]; toast('Texte standard rétabli (pensez à enregistrer).'); });
+  $('qrUrl').addEventListener('change', renderQr);
+  $('printPosterBtn').addEventListener('click', printPoster);
+  $('downloadQrBtn').addEventListener('click', downloadQr);
+  $('copyUrlBtn').addEventListener('click', copyUrl);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('imgModal').hidden = true; if (!$('pinModal').hidden) closePinModal(); } });
+}
+
+async function init() {
+  state.apiUrl = resolveApiUrl();
+  state.lang = initLang();
+  document.documentElement.lang = state.lang;
+  pad = new SignaturePad($('sigCanvas'), $('sigBox'));
+  renderLangBar();
+  renderDriver();
+  prefillDriver();
+  bindEvents();
+  // Nettoie l'URL (?api=…) dans la barre d'adresse après lecture, sans recharger
+  if (new URLSearchParams(location.search).has('api')) history.replaceState(null, '', location.pathname + location.hash);
+  showView('driver');
+  await loadConfig();
+
+  // Reprise automatique d'un envoi interrompu (réseau coupé lors d'une visite précédente)
+  const pending = store.get(LS.pending, null);
+  if (pending && state.apiUrl) {
+    const age = Date.now() - new Date(pending.clientTime || 0).getTime();
+    if (age < 6 * 3600 * 1000) send(pending); else store.del(LS.pending);
+  }
+
+  // Session admin encore ouverte dans cet onglet ?
+  const savedPin = session.get('stl_admin_pin');
+  if (savedPin && state.apiUrl) {
+    try { const r = await api({ action: 'login', pin: savedPin }); if (r.ok) { state.adminPin = savedPin; enterAdmin(r); } else session.del('stl_admin_pin'); }
+    catch (e) { /* ignoré */ }
+  } else if (location.hash === '#admin') {
+    openPinModal();
+  }
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
